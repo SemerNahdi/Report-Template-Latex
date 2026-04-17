@@ -1,0 +1,18 @@
+\ProvidesPackage{Configurations/11-Metadata}
+
+% PDF METADATA CONFIGURATION
+\newcommand{\ThesisTitle}{Doctoral Dissertation: a Latex Template}
+\newcommand{\AuthorName}{Name Surname}
+\newcommand{\AdvisorName}{Prof. Name Surname}
+\newcommand{\CoAdvisorNames}{Name Surname, Name Surname}
+\newcommand{\TutorName}{Prof. Name Surname}
+\newcommand{\PhdCycle}{Year 2023 - XXXV Cycle}
+
+\AtBeginDocument{
+  \hypersetup{
+    pdftitle={\ThesisTitle},
+    pdfauthor={\AuthorName},
+    pdfsubject={PhD Dissertation},
+    pdfkeywords={PoliMi, Thesis, \docstage}
+  }
+}

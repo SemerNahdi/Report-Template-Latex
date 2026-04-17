@@ -1,0 +1,30 @@
+# LaTeX gitignore
+# Core LaTeX files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.bcf
+*.xml
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.pdf
+*.run.xml
+
+# Backup files
+*~
+*.bak
+*.sav
+
+# Folder-specific
+/auto/
+/Figures/*.preview.pdf
+/Chapters/*.aux
+/Matter/*.aux
+
+# OS generated files
+.DS_Store
+Thumbs.db

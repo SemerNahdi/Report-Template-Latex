@@ -1,0 +1,112 @@
+% A LaTeX template for PhD Thesis submissions to 
+% Politecnico di Milano (PoliMi) - School of Industrial and Information Engineering
+%
+% Last Revision: 2026/04/17
+
+\documentclass{PoliMi3i_thesis}
+\newcommand{\docstage}{final} % Set to 'final' for submission
+
+%------------------------------------------------------------------------------
+%	PROJECT SPECIFIC SETTINGS
+%------------------------------------------------------------------------------
+
+\graphicspath{{./Figures/}} % Directory of the images
+\addbibresource{Bibliography/Thesis_bibliography.bib}
+
+% DRAFT WATERMARK (only if stage is 'working')
+\ifthenelse{\equal{\docstage}{working}}{
+    \usepackage[firstpage=false]{draftwatermark}
+    \SetWatermarkText{DRAFT}
+    \SetWatermarkScale{1}
+    \SetWatermarkColor[gray]{0.9}
+}{}
+
+% Glossary and Metadata
+\input{Configurations/glossary}
+\makeglossaries
+\input{Metadata/Glossary}
+
+%----------------------------------------------------------------------------
+%	BEGIN OF YOUR DOCUMENT
+%----------------------------------------------------------------------------
+
+\begin{document}
+
+\fancypagestyle{plain}{%
+\fancyhf{} % Clear all header and footer fields
+\fancyhead[RO,RE]{\thepage} %RO=right odd, RE=right even
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}}
+
+%----------------------------------------------------------------------------
+%	TITLE PAGE
+%----------------------------------------------------------------------------
+
+\pagestyle{empty} % No page numbers
+\hypersetup{pageanchor=false}
+
+\input{Matter/IPLeiriaCover}
+\input{Matter/01-Front-Page}
+\input{Matter/03-Copyright}
+\clearpage
+
+\input{Metadata/Metadata}
+
+%----------------------------------------------------------------------------
+%	PREAMBLE PAGES
+%----------------------------------------------------------------------------
+\startpreamble
+\hypersetup{pageanchor=true}
+\setcounter{page}{1} % Set page counter to 1
+
+\input{Matter/00-Abstract}
+\input{Matter/01-Acknowledgements}
+\input{Matter/02-AIDeclaration}
+
+%----------------------------------------------------------------------------
+%	LISTS
+%----------------------------------------------------------------------------
+
+\thispagestyle{empty}
+\tableofcontents 
+
+\cleardoublepage
+\printglossary[type=\acronymtype, title={List of Abbreviations}]
+
+\thispagestyle{empty}
+\cleardoublepage
+
+%-------------------------------------------------------------------------
+%	THESIS MAIN TEXT
+%-------------------------------------------------------------------------
+\addtocontents{toc}{\vspace{2em}}
+\mainmatter
+
+\input{Chapters/00-Introduction}
+\input{Chapters/01-Chapter1}
+\input{Chapters/02-Conclusions}
+
+%-------------------------------------------------------------------------
+%	BIBLIOGRAPHY
+%-------------------------------------------------------------------------
+
+\addtocontents{toc}{\vspace{2em}}
+{\emergencystretch=3em\printbibliography[heading=bibintoc, title={Bibliography}]}
+
+%-------------------------------------------------------------------------
+%	APPENDICES AND ANNEXES
+%-------------------------------------------------------------------------
+\input{Matter/Annexes}
+\input{Matter/Appendices}
+
+\listoffigures
+\listoftables
+
+\input{Matter/Symbols}
+
+% BACK PAGE
+\input{Matter/BackPage}
+
+\cleardoublepage
+
+\end{document}

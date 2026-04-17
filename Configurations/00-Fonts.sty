@@ -1,0 +1,24 @@
+\ProvidesPackage{Configurations/00-Fonts}
+
+% PACKAGES FOR LANGUAGE AND FONT
+\RequirePackage[english]{babel} % The document is in English  
+\RequirePackage{iftex}
+\ifPDFTeX
+    \RequirePackage[T1]{fontenc}
+    \RequirePackage[utf8]{inputenc}
+    \RequirePackage[defaultsans]{lato}
+    \RequirePackage{newpxtext}
+\else
+    \RequirePackage{fontspec}
+    \setmainfont{TeX Gyre Pagella}[LetterSpace=0.7]
+    \setsansfont{Lato}
+\fi
+\linespread{1.2}
+\RequirePackage{newpxmath}
+\RequirePackage[11pt]{moresize} % Big fonts
+\RequirePackage{microtype} % Better character protrusion and font expansion for premium look
+
+% New font size for chapter numbers
+\newcommand\numfontsize{\@setfontsize\Huge{200}{60}}
+
+\newcommand{\latofont}{\sffamily}

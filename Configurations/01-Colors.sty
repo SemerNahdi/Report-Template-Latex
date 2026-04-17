@@ -1,0 +1,17 @@
+\ProvidesPackage{Configurations/01-Colors}
+
+\RequirePackage{xcolor}
+
+% Define colors
+\definecolor{bluepoli}{cmyk}{0.4,0.1,0,0.4}
+\definecolor{frontpagedark}{rgb}{0.1, 0.1, 0.1}
+
+% Set-up caption colors and fonts
+\RequirePackage{caption}
+\captionsetup{
+  labelfont={bf,small,color=bluepoli},
+  textfont={it,small}
+}
+\captionsetup[figure]{labelfont={bf,small,color=bluepoli}}
+\captionsetup[table]{labelfont={bf,small,color=bluepoli}}
+\captionsetup[algorithm]{labelfont={bf,small,color=bluepoli}}

@@ -1,0 +1,82 @@
+% New Cover Page adapted from IPLeiria format with double logos
+\pdfbookmark[0]{Front Matter}{frontmatter} 
+\pdfbookmark[1]{Cover}{cover} 
+
+% Add background picture
+\newcommand\BackgroundPicCover{%
+    \put(0,0){%
+    \parbox[b][\paperheight]{\paperwidth}{%
+    \vfill
+    \centering
+    \includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio]{Figures/Theme/Front-Page-BG.pdf}%
+    \vfill
+}}}
+\AddToShipoutPictureBG*{\BackgroundPicCover}
+
+\newgeometry{margin=1.98cm, top=2cm, bottom=1.47cm}
+\begin{titlepage}
+    \latofont 
+    \color{frontpagedark} 
+    \vspace*{\baselineskip} 
+
+    % Top-right secondary logo
+    \begin{picture}(0,0)
+        % Note: You may need to adjust these coordinates (380, 80) depending on your paper size
+        \put(380,80){\includegraphics[width=0.2\textwidth]{Figures/Theme/Logotypes/IPLeiria-Logo-B.pdf}} 
+    \end{picture}
+
+    % Central main logo
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.45\linewidth]{Figures/Theme/Logotypes/IPLeiria-ESTG-Logo-B.pdf}
+    \end{figure}
+
+    \vspace{5.3\baselineskip}
+
+    % Document Type
+    \noindent
+    {\bfseries\fontsize{16}{20}\selectfont Doctoral Dissertation\par}
+    \vspace{12pt}
+
+    % Title 
+    \noindent
+    \makebox[\textwidth][l]{%
+        \parbox{\dimexpr\textwidth-2.5cm\relax}{
+            \setstretch{1}
+            \raggedright\bfseries\fontsize{36}{42}\selectfont\ThesisTitle 
+        }
+    }
+
+    \vspace{75pt}  
+
+    % Author
+    \noindent
+    {\bfseries\fontsize{14}{19}\selectfont\AuthorName}
+
+    \vfill
+
+    % Supervisor Info
+    \noindent\textbf{Supervisor:} \AdvisorName\\[-.7ex]
+    \ifdefined\CoAdvisorNames
+        \noindent\textbf{Co-Supervisor:} \CoAdvisorNames\\[-.7ex]
+    \fi
+
+    \vspace{15pt}
+
+    % School Info
+    {\noindent\fontsize{10}{12}\selectfont Politecnico di Milano}
+
+    % Department
+    {\noindent\fontsize{10}{12}\selectfont DEIB}
+
+    % Degree
+    {\noindent\fontsize{10}{12}\selectfont Doctor of Philosophy}
+
+    \vspace{90pt}
+
+    % Local & Date
+    {\noindent\fontsize{10}{12}\selectfont\today}
+
+    \vspace{60pt}
+\end{titlepage}
+\restoregeometry
