@@ -1,0 +1,41 @@
+\chapter*{Introduction générale}
+\markboth{Introduction générale}{}
+
+La qualification d'un appel est une donnée de service. Elle décide si un prospect sera rappelé, si un rendez-vous sera honoré, si un numéro sera retiré du fichier et comment le travail de l'agent sera jugé. Quand elle est fausse, l'erreur se propage à toute la chaîne commerciale.
+
+Dans l'organisation étudiée, environ \num{170000}~appels sont passés chaque jour\D. Leur contrôle repose sur le \emph{picking} : un manager choisit des enregistrements, les écoute et compare ce qu'il entend à la qualification saisie. Cette pratique a une vraie valeur, car elle mobilise le jugement d'un professionnel. Son coût unitaire l'empêche en revanche de suivre le volume.
+
+\section*{Problématique}
+\begin{question}
+Comment digitaliser le contrôle de la qualification des appels d'un centre à très fort volume, de façon à étendre la couverture et la traçabilité à un coût soutenable, tout en laissant la décision à un humain et en respectant les droits des agents, des clients et des managers ?
+\end{question}
+
+Quatre questions en découlent :
+\begin{table}[H]\small
+\caption*{Questions de recherche}
+\begin{tabularx}{\textwidth}{|c|P{2.4cm}|L|}
+\hline
+\entete \textbf{N°} & \textbf{Thème} & \textbf{Question}\\\hline
+\textbf{Q1} & Service & Quelles limites du picking relèvent de son organisation, et lesquelles relèvent de la statistique ?\\\hline
+\textbf{Q2} & Valeur & À quelles conditions l'investissement est-il rentable ?\\\hline
+\textbf{Q3} & Conception & Quelle répartition entre règles, modèle de langage et humain limite à la fois le coût et les accusations infondées ?\\\hline
+\textbf{Q4} & Gouvernance & Quelles garanties rendent acceptable un outil qui observe le travail des agents et des managers ?\\\hline
+\end{tabularx}
+\end{table}
+
+\section*{Démarche}
+Le travail suit la recherche en science de la conception \cite{hevner2004design,peffers2007dsrm} : identifier le problème, fixer les objectifs, concevoir un artefact, le démontrer, l'évaluer et le communiquer. Ce rapport couvre les étapes jusqu'à la démonstration et définit le protocole de l'évaluation, qui reste à exécuter.
+
+\section*{Statut du projet et des chiffres}
+\textbf{La mise en œuvre industrielle et le déploiement général interviendront après ce rapport.} Il existe à ce jour un prototype fonctionnel, qui sert de preuve de faisabilité. Les trois sprints décrivent le passage de ce prototype à un produit exploitable.
+
+Chaque chiffre porte son origine :
+\begin{itemize}
+  \item \textbf{[D]} donnée fournie par l'entreprise ;
+  \item \textbf{[H]} hypothèse de travail, à confirmer avec l'entreprise ;
+  \item \textbf{[M]} mesure faite sur le prototype, arrêtée au 25~décembre~2026.
+\end{itemize}
+Les hypothèses économiques et les calculs sont réunis dans un script fourni avec le rapport (annexe~\ref{an:modele}), afin que le jury puisse les modifier et les rejouer.
+
+\section*{Plan}
+Les chapitres \ref{ch:contexte} et~\ref{ch:etat} posent le problème et le situent dans la littérature. Les chapitres \ref{ch:metier} et~\ref{ch:gouvernance}, cœur du rapport, traitent la valeur et la gouvernance du service. Les chapitres \ref{ch:processus} et~\ref{ch:architecture} décrivent le processus cible et l'architecture. Les chapitres \ref{ch:backlog} à~\ref{ch:s3} présentent le backlog et les trois sprints. Le chapitre~\ref{ch:limites} expose l'évaluation, les limites et les menaces à la validité.

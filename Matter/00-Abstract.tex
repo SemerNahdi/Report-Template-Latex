@@ -1,0 +1,25 @@
+\chapter*{Résumé}
+Dans un centre d'appels sortants, chaque agent attribue une qualification à l'appel qu'il termine. Le contrôle de ces qualifications, appelé \emph{picking}, repose sur l'écoute manuelle de quelques enregistrements choisis par les managers. Avec environ \num{170000}~appels par jour, cette pratique ne vérifierait que \VCouvManuelle~\% du flux sous les hypothèses retenues. Elle donne trop peu d'écoutes par agent pour juger équitablement, dépend du choix de l'évaluateur et laisse peu de traces.
+
+Ce rapport conçoit CallGuard, une plateforme qui digitalise ce contrôle. Chaque enregistrement est identifié par une empreinte SHA-256, normalisé, puis soumis à des règles déterministes. Seuls les appels que les règles ne tranchent pas sont soumis à un modèle de langage, qui ne voit jamais la qualification de l'agent. Un manager approuve ou corrige, et sa décision entre dans un historique en ajout seul.
+
+La démarche suit la recherche en science de la conception. Un prototype a traité 611~appels réels : les règles en ont tranché \VPartRegles~\% sans appel à un modèle. La justesse de l'audit n'est pas encore établie, car neuf décisions de revue seulement ont été consignées. Le modèle économique central atteint l'équilibre environ \VCentralRetour~mois après la mise en service, alors que le scénario prudent ne s'amortit pas. Le rapport propose donc un plan de trois sprints de quatre semaines, clos par une décision de déploiement fondée sur des seuils mesurables. \textbf{La mise en œuvre industrielle et la généralisation interviendront après ce travail.}
+
+\vfill
+\noindent\rule{\textwidth}{0.5pt}
+
+\textbf{Mots-clés :} digitalisation des services, centre d'appels, contrôle qualité, intelligence artificielle, décision humaine, RGPD
+
+\begin{otherlanguage}{english}
+\chapter*{Abstract}
+In an outbound call centre, agents tag every call with an outcome. Managers check these tags by \emph{picking}: they listen to a few recordings of their choice. At about \num{170000}~calls a day, this practice would verify only 0.53\% of the traffic under our assumptions. It yields too few calls per agent for a fair judgement, depends on who selects the calls, and leaves little trace.
+
+This report designs CallGuard, a platform that digitises this control. Each recording is fingerprinted with SHA-256, normalised, then checked by deterministic rules. Only calls the rules cannot settle reach a language model, which never sees the agent's tag. A manager approves or corrects the result, and the decision joins an append-only history.
+
+The work follows design science research. A prototype processed 611~real calls, 13.9\% of which were settled by rules without any model request. The accuracy of the audit is not yet established, since only nine review decisions have been recorded. The central business case breaks even about 20~months after go-live, whereas the cautious scenario never does. The report therefore proposes three four-week sprints, closed by a go/no-go decision based on measurable thresholds. \textbf{Industrial implementation and full rollout will follow this work.}
+
+\vfill
+\noindent\rule{\textwidth}{0.5pt}
+
+\textbf{Keywords:} service digitalisation, call centre, quality control, artificial intelligence, human oversight, GDPR
+\end{otherlanguage}

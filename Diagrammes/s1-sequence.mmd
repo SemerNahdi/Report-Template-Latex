@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    participant W as Dossier surveillé
+    participant D as Déduplication
+    participant B as SQLite
+    participant P as ffmpeg + VAD
+    participant R as Règles
+    W->>D: fichier stable depuis 3 s
+    D->>D: SHA-256 des octets
+    D->>B: empreinte déjà connue ?
+    alt copie exacte
+        B-->>D: appel d'origine
+        D->>W: déplacer vers .duplicates/
+        D->>B: journaliser le doublon
+    else nouvel appel
+        D->>B: enregistrer l'appel et le tag
+        B-->>P: appel à préparer
+        P->>P: 16 kHz mono, normalisation
+        P->>B: SHA-256 du son décodé
+        P->>R: durée, parole, tonalités
+        alt silence, tonalité, aucune voix
+            R->>B: audit par règle, sans quota
+        else appel exploitable
+            R->>B: en attente de transcription
+        end
+    end

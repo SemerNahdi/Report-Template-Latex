@@ -1,0 +1,13 @@
+flowchart TB
+    S([Appel préparé]) --> L1
+    subgraph L1["Signal et cohérence du tag"]
+        direction LR
+        R1["1 · Écarté par le<br/>filtre acoustique ?<br/><b>oui</b> : sans réponse<br/>ou raccroché"] -->|non| R2["2 · Annonce de<br/>l'opérateur ?<br/><b>oui</b> : FAUX_NUMERO"] -->|non| R3["3 · Tag impossible<br/>pour cet appel ?<br/><b>oui</b> : écart établi"]
+    end
+    subgraph L2["Texte de la conversation"]
+        direction LR
+        R4["4 et 5 · Aucun mot,<br/>ou répondeur ?<br/><b>oui</b> : sans réponse<br/>ou REPONDEUR"] -->|non| R5["6 · Phrase explicite<br/>du client ?<br/><b>oui</b> : tag confirmé"] -->|non| R6["Réponse déjà<br/>en cache ?<br/><b>oui</b> : réutilisée"]
+    end
+    L1 -->|non| L2
+    L2 -->|non, quota libre| M([Appel au modèle])
+    L2 -->|non, quota épuisé| P([Report sans perte])

@@ -1,0 +1,72 @@
+\chapter{Évaluation, limites et menaces à la validité}
+\label{ch:limites}
+
+\section*{Introduction}
+Ce chapitre sépare ce que le prototype démontre de ce qu'il reste à prouver. Il définit le protocole d'évaluation, puis examine les menaces à la validité et les limites du travail.
+
+\section{Ce que le prototype démontre}
+Le tableau~\ref{tab:pilote} résume les mesures faites sur le corpus pilote.
+
+{\small
+\begin{xltabular}{\textwidth}{|L|r|}
+\caption{Résultats du prototype au 25 décembre 2026 [M]}\label{tab:pilote}\\
+\hline\entete \textbf{Observation} & \textbf{Valeur}\\\hline\endfirsthead
+\hline\entete \textbf{Observation} & \textbf{Valeur}\\\hline\endhead
+Appels traités, sans erreur restante & 611 (22,5~h d'audio)\\\hline
+Durée moyenne, médiane & 132,7~s, 102,2~s\\\hline
+Identifiants d'agent distincts & 68\\\hline
+Appels conclus par règle & 85 (13,9~\%)\\\hline
+Statut \texttt{MATCH} & 251 (41,1~\%)\\\hline
+Statut \texttt{MISMATCH} & 311 (50,9~\%)\\\hline
+\quad dont surestimés, sous-estimés, autres & 133, 46, 132\\\hline
+Statut \texttt{REVIEW} & 49 (8,0~\%)\\\hline
+Décisions de revue consignées & 9 (7 approbations, 1 correction, 1 divergence)\\\hline
+Tests automatisés du serveur & \num{1087} réussis\\\hline
+\end{xltabular}}
+
+Ces résultats démontrent la \textbf{faisabilité technique} : la chaîne fonctionne de bout en bout sur des appels réels, et les règles réduisent les requêtes. Ils ne démontrent \textbf{ni la justesse de l'audit, ni le gain économique}. Neuf décisions, dont une écrite par le système lui-même, ne permettent aucune conclusion statistique.
+
+La confiance déclarée par les modèles ne comble pas ce manque. Sa moyenne est de 0,92 et quatre audits seulement passent sous 0,70. Un modèle peut être sûr de lui et se tromper : la confiance devra être comparée à la justesse observée.
+
+\section{Protocole d'évaluation}
+\begin{enumerate}
+  \item \textbf{Jeu de référence.} 400~appels tirés au hasard par strates (durée, qualification, équipe). Pour une précision attendue de 85~\%, un tirage simple de cette taille donne une marge d'environ 3,5~points. La précision des \emph{écarts} portant sur une partie seulement des appels, sa marge sera plus large et sera publiée.
+  \item \textbf{Annotation.} Deux professionnels qualifient chaque appel sans voir le tag ni la réponse de l'IA. Un troisième tranche les désaccords. L'accord est mesuré par le $\kappa$ de Cohen \cite{cohen1960kappa,landis1977kappa}.
+  \item \textbf{Mesures.} Précision et rappel des écarts, matrice de confusion par qualification, calibration de la confiance, écarts entre équipes et qualités de ligne.
+  \item \textbf{Comparaisons.} Règles seules, modèle seul, cascade complète ; avec et sans empreintes vocales ; revue à l'aveugle ou assistée.
+  \item \textbf{Effet métier.} Comparaison avant et après, entre groupe pilote et groupe témoin, sur les erreurs coûteuses et le temps de contrôle.
+\end{enumerate}
+
+\section{Menaces à la validité}
+
+Le tableau~\ref{tab:menaces} classe les menaces par type et indique la réponse prévue.
+
+{\small
+\begin{xltabular}{\textwidth}{|P{2.5cm}|L|P{5.7cm}|}
+\caption{Menaces à la validité et réponses}\label{tab:menaces}\\
+\hline\entete \textbf{Type} & \textbf{Menace} & \textbf{Réponse}\\\hline\endfirsthead
+\hline\entete \textbf{Type} & \textbf{Menace} & \textbf{Réponse}\\\hline\endhead
+Construction & La \og vraie \fg{} qualification est parfois discutable, car des catégories se chevauchent & Double annotation, équivalences déclarées, révision de la taxonomie\\\hline
+Construction & L'écart brut mélange erreur de l'agent, erreur de l'IA et choix entre catégories voisines & Ne jamais le présenter comme un taux d'erreur\\\hline
+Interne & Les consignes et les seuils ont été ajustés sur des appels du même corpus & Jeu de référence séparé, jamais utilisé pour le réglage\\\hline
+Interne & Les managers modifient leur comportement parce qu'ils sont observés & Groupe témoin, durée de 8~semaines\\\hline
+Externe & Le corpus de 611~appels n'est pas un tirage aléatoire du trafic & Tirage stratifié sur le flux réel\\\hline
+Externe & Une langue, un type de campagne, des appels mono & Conclusions limitées à ce contexte\\\hline
+Statistique & Les appels d'un même agent se ressemblent, ce qui élargit les marges réelles & Intervalles tenant compte des grappes\\\hline
+Statistique & L'échantillon par risque surreprésente certains agents & Pondération et part aléatoire\\\hline
+Fiabilité & Un modèle hébergé peut changer sans préavis & Version conservée, mesure mensuelle sur le jeu de référence\\\hline
+\end{xltabular}}
+
+\section{Limites}
+Cinq limites encadrent la lecture des résultats :
+\begin{itemize}
+  \item \textbf{Économiques} : les paramètres financiers sont des hypothèses. Le résultat dépend surtout de la baisse des erreurs coûteuses, encore inconnue.
+  \item \textbf{Techniques} : l'attribution des paroles est moins fiable sur les enregistrements mono. Le masquage est incomplet. La capacité cible n'a pas été testée.
+  \item \textbf{Organisationnelles} : aucune enquête auprès des agents ou des managers n'a été conduite. Leurs attentes, présentées au chapitre~\ref{ch:contexte}, sont à confirmer par des entretiens.
+  \item \textbf{Documentaires} : les données sur la couverture habituelle du picking viennent surtout de cabinets et d'éditeurs. La littérature scientifique vérifiable est mince sur ce point précis.
+  \item \textbf{Juridiques} : l'analyse d'impact et l'avis d'un juriste restent à obtenir. Le prototype comporte des pratiques à corriger avant tout élargissement : transcription hébergée, empreintes vocales, absence de purge.
+\end{itemize}
+
+\FloatBarrier
+\section*{Conclusion}
+La faisabilité technique est démontrée. La justesse de l'audit et le gain économique ne le sont pas encore. Le protocole proposé permettra de les établir avant toute généralisation.

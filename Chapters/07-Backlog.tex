@@ -1,0 +1,114 @@
+\chapter{Product Backlog et organisation agile}
+\label{ch:backlog}
+
+\section*{Introduction}
+Ce chapitre organise la réalisation. Il présente l'équipe, la méthode de priorisation, le Product Backlog et la répartition du travail sur trois sprints de quatre semaines.
+
+\section{Cadre de travail}
+Le projet applique Scrum \cite{schwaber2020scrum} avec trois sprints de quatre semaines, la durée maximale recommandée par le guide. Ce rythme convient à une équipe à temps partiel et à des évaluations qui demandent une annotation humaine. Un point intermédiaire a lieu à la fin de la deuxième semaine de chaque sprint.
+Le tableau~\ref{tab:equipe} présente l'équipe.
+
+\begin{table}[htb]\small
+\caption{Équipe et rôles}\label{tab:equipe}
+\begin{tabularx}{\textwidth}{|P{4.2cm}|P{2.2cm}|L|}
+\hline
+\entete \textbf{Rôle} & \textbf{Charge [H]} & \textbf{Responsabilité}\\\hline
+Product Owner métier & 20~\% & Valeur, priorités, acceptation\\\hline
+Développement full-stack & 100~\% & API, interface, intégration\\\hline
+Données et parole & 50~\% & Audio, modèles, évaluation\\\hline
+Qualité et ergonomie & 40~\% & Tests, accessibilité, essais utilisateurs\\\hline
+Référent données personnelles & 10~\% & Analyse d'impact, conservation\\\hline
+\end{tabularx}
+\end{table}
+
+L'équipe étant réduite, la fonction de Scrum Master est assurée par le développeur principal. Ce cumul est une faiblesse connue, compensée par la présence de l'encadrant aux rétrospectives.
+
+\section{Méthode de priorisation}
+La valeur métier est notée de 1 à~5 avec le Product Owner, la priorité suit MoSCoW (M : indispensable, S : important, C : souhaitable) et l'effort est exprimé en points. L'\emph{état} indique ce que le prototype fait déjà :
+\begin{itemize}
+  \item \textbf{N} : nouveau ;
+  \item \textbf{½} : partiellement réalisé ;
+  \item \textbf{P} : prototypé, à fiabiliser et à accepter.
+\end{itemize}
+Une fonction prototypée n'est pas une fonction livrée : elle doit encore satisfaire ses critères d'acceptation.
+
+\section{Épopées}
+Le tableau~\ref{tab:epopees} regroupe le besoin en sept épopées. Chacune est rattachée à une valeur métier avant d'être découpée en récits.
+
+\begin{table}[htb]\small
+\caption{Épopées et valeur attendue}\label{tab:epopees}
+\begin{tabularx}{\textwidth}{|P{1cm}|P{4.3cm}|L|c|}
+\hline
+\entete \textbf{Id.} & \textbf{Épopée} & \textbf{Valeur} & \textbf{Sprint}\\\hline
+E1 & Ingestion fiable & Aucun appel perdu ni compté deux fois & 1\\\hline
+E2 & Tri déterministe & Quotas préservés, décisions explicables & 1\\\hline
+E3 & Compréhension de l'appel & Texte et voix exploitables & 2\\\hline
+E4 & Audit IA maîtrisé & Écarts repérés à coût borné & 2\\\hline
+E5 & Décision et preuve & Contrôle humain rapide et tracé & 3\\\hline
+E6 & Pilotage par rôle & Chacun voit ce qui lui sert & 1 et 3\\\hline
+E7 & Gouvernance et exploitation & Conformité, capacité, décision de déploiement & 1 à 3\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Product Backlog priorisé}
+Les critères d'acceptation figurent dans le chapitre de chaque sprint.
+Le tableau~\ref{tab:backlog} présente l'ensemble des récits. La couleur de l'identifiant indique le sprint.
+
+{\small
+\begin{xltabular}{\textwidth}{|P{1.05cm}|L|c|c|c|c|c|}
+\caption{Product Backlog}\label{tab:backlog}\\
+\hline\entete \textbf{Id.} & \textbf{Récit utilisateur} & \textbf{Valeur} & \textbf{Prio.} & \textbf{Points} & \textbf{Sprint} & \textbf{État}\\\hline\endfirsthead
+\hline\entete \textbf{Id.} & \textbf{Récit utilisateur} & \textbf{Valeur} & \textbf{Prio.} & \textbf{Points} & \textbf{Sprint} & \textbf{État}\\\hline\endhead
+\cellcolor{sprint1}E1-1 & En tant qu'administrateur, je dépose un lot d'appels dans un dossier pour qu'il soit pris en charge sans saisie. & 5 & M & 5 & 1 & P\\\hline
+\cellcolor{sprint1}E1-2 & En tant qu'administrateur, je veux que les copies soient écartées pour ne payer et ne compter un appel qu'une fois. & 4 & M & 5 & 1 & P\\\hline
+\cellcolor{sprint1}E1-3 & En tant qu'administrateur, je rattache chaque appel à son agent et à son tag pour rendre la comparaison possible. & 5 & M & 3 & 1 & P\\\hline
+\cellcolor{sprint1}E2-1 & En tant qu'administrateur, je veux un audio normalisé et mesuré pour écarter les appels vides. & 4 & M & 5 & 1 & P\\\hline
+\cellcolor{sprint1}E2-2 & En tant que responsable métier, je modifie la taxonomie et les seuils pour suivre nos campagnes. & 5 & M & 5 & 1 & P\\\hline
+\cellcolor{sprint1}E2-3 & En tant que manager, je veux qu'un tag impossible soit signalé avec sa raison pour décider vite. & 5 & M & 8 & 1 & P\\\hline
+\cellcolor{sprint1}E6-1 & En tant qu'utilisateur, je me connecte avec un rôle et un périmètre pour ne voir que ce qui me concerne. & 5 & M & 5 & 1 & ½\\\hline
+\cellcolor{sprint1}E7-1 & En tant que référent données, je dispose de l'analyse d'impact et du registre avant tout traitement élargi. & 5 & M & 5 & 1 & N\\\hline
+\cellcolor{sprint2}E3-1 & En tant que manager, je lis une transcription horodatée pour éviter l'écoute intégrale. & 5 & M & 8 & 2 & P\\\hline
+\cellcolor{sprint2}E3-2 & En tant que manager, je distingue l'agent du client pour attribuer correctement les propos. & 5 & M & 8 & 2 & P\\\hline
+\cellcolor{sprint2}E3-3 & En tant qu'administrateur, je corrige des rôles inversés pour relancer un audit juste. & 3 & S & 2 & 2 & P\\\hline
+\cellcolor{sprint2}E4-1 & En tant que manager, je reçois une qualification proposée avec sa preuve, établie sans connaître le tag. & 5 & M & 8 & 2 & P\\\hline
+\cellcolor{sprint2}E4-2 & En tant qu'administrateur, je borne les requêtes et les jetons pour ne jamais dépasser un quota. & 4 & M & 5 & 2 & P\\\hline
+\cellcolor{sprint2}E4-3 & En tant que référent données, je veux un texte masqué avant tout envoi externe. & 5 & M & 3 & 2 & ½\\\hline
+\cellcolor{sprint2}E4-4 & En tant que direction, je fixe un budget d'audits avec une part aléatoire pour obtenir des taux non biaisés. & 5 & M & 5 & 2 & ½\\\hline
+\cellcolor{sprint2}E7-2 & En tant que direction, je dispose d'un jeu de référence pour connaître la qualité de l'IA. & 5 & M & 8 & 2 & N\\\hline
+\cellcolor{sprint3}E5-1 & En tant que manager, j'approuve ou je corrige en quelques secondes pour traiter ma file. & 5 & M & 5 & 3 & P\\\hline
+\cellcolor{sprint3}E5-2 & En tant qu'auditeur, je retrouve chaque décision, son auteur et sa date. & 5 & M & 5 & 3 & ½\\\hline
+\cellcolor{sprint3}E5-3 & En tant que manager, j'écoute le passage de preuve avec un déplacement fluide. & 4 & M & 3 & 3 & P\\\hline
+\cellcolor{sprint3}E5-4 & En tant que manager, je traite d'abord les dossiers les plus graves pour respecter mon temps de revue. & 5 & M & 5 & 3 & ½\\\hline
+\cellcolor{sprint3}E5-5 & En tant qu'agent, je peux répondre à une correction qui me concerne. & 4 & S & 5 & 3 & N\\\hline
+\cellcolor{sprint3}E6-2 & En tant que manager, je suis mes agents et leurs tendances avec leur marge d'erreur. & 4 & M & 5 & 3 & ½\\\hline
+\cellcolor{sprint3}E6-3 & En tant qu'administrateur, je surveille la file, les moteurs, les coûts et le journal SQLite. & 3 & S & 3 & 3 & ½\\\hline
+\cellcolor{sprint3}E7-3 & En tant que référent données, je fais appliquer et prouver les durées de conservation. & 5 & M & 5 & 3 & ½\\\hline
+\cellcolor{sprint3}E7-4 & En tant que direction, je décide du déploiement sur des seuils connus d'avance. & 5 & M & 5 & 3 & N\\\hline
+E7-5 & En tant qu'administrateur, je reçois les appels directement de la téléphonie. & 4 & C & 13 & Après & N\\\hline
+E7-6 & En tant qu'administrateur, je bascule vers PostgreSQL si un seuil est franchi. & 2 & C & 13 & Après & N\\\hline
+\end{xltabular}}
+
+Les trois sprints totalisent 41, 47 et 41~points. Le deuxième est le plus chargé : si la vélocité du premier est inférieure à 41, E3-3 est repoussé en premier. Les points sont des estimations à réviser après chaque sprint, et non un engagement.
+
+\section{Définition commune de terminé}
+\label{sec:dod}
+\begin{termine}
+\textbf{Définition de terminé.} Un récit est terminé lorsque :
+\begin{itemize}
+  \item la migration de la base est testée sur une copie ;
+  \item le contrôle d'accès est testé pour les deux rôles ;
+  \item les tests automatisés passent, y compris les anciens ;
+  \item ses critères d'acceptation sont vérifiés par le Product Owner ;
+  \item la documentation et, si besoin, le registre des traitements sont à jour ;
+  \item aucune donnée personnelle réelle ne figure dans les tests ou les journaux techniques.
+\end{itemize}
+\end{termine}
+
+\section{Feuille de route}
+Les dates de la figure~\ref{fig:gantt} sont indicatives : la semaine~1 est supposée commencer le 4~janvier~2027.
+
+\diagramme{06-feuille-de-route}{Feuille de route sur 12 semaines, avant le pilote}{fig:gantt}
+
+\FloatBarrier
+\section*{Conclusion}
+Le backlog place l'ingestion et les règles en premier, l'audit par IA ensuite, la revue et la gouvernance en dernier. Les trois chapitres suivants détaillent chaque sprint selon un même plan.

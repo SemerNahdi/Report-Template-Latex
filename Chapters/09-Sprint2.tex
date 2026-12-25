@@ -1,0 +1,116 @@
+\chapter{Sprint 2 : compréhension et audit sous quota}
+\label{ch:s2}
+\renewcommand{\placefig}{H}
+\colorlet{entete}{sprint2}
+
+\section*{Introduction}
+Le sprint~2 ajoute la compréhension du contenu. Il réalise les épopées E3 et E4 et constitue le jeu de référence, sans lequel la qualité de l'audit ne peut pas être mesurée.
+
+\section{Planification du sprint}
+Le sprint occupe les semaines 5 à 8 et représente 47~points.
+
+\begin{objectif}{2}
+À la fin du sprint, un échantillon maîtrisé d'appels est transcrit localement et audité par un modèle aveugle au tag, avec une qualité mesurée sur un jeu de référence.
+\end{objectif}
+
+Le tableau~\ref{tab:s2-ca} précise les conditions d'acceptation de chaque récit du Product Backlog.
+
+{\small
+\begin{xltabular}{\textwidth}{|c|L|c|}
+\caption{Backlog et critères d'acceptation du sprint 2}\label{tab:s2-ca}\\
+\hline\entete \textbf{Récit} & \textbf{Critères d'acceptation} & \textbf{Points}\\\hline\endfirsthead
+\hline\entete \textbf{Récit} & \textbf{Critères d'acceptation} & \textbf{Points}\\\hline\endhead
+\cellcolor{sprint2}E3-1 & Transcription entièrement locale. Chaque réplique porte un début et une fin. Le débit mesuré sur la carte graphique permet \num{5000}~appels par jour. & 8\\\hline
+\cellcolor{sprint2}E3-2 & Au moins 88~\% des mots attribués à la bonne voix sur 30~appels mono annotés, \textbf{sans} empreinte vocale stockée. Un rôle incertain est affiché comme tel. & 8\\\hline
+\cellcolor{sprint2}E3-3 & L'inversion conserve son auteur et sa date, puis propose un nouvel audit. & 2\\\hline
+\cellcolor{sprint2}E4-1 & Un test automatique prouve que le tag n'apparaît jamais dans la requête. Chaque réponse contient un code connu ou \texttt{INDETERMINE}, une confiance et une citation présente dans la transcription. & 8\\\hline
+\cellcolor{sprint2}E4-2 & Deux processus concurrents ne dépassent pas une limite. Après redémarrage, la consommation est conservée. Un quota épuisé reporte l'appel sans le perdre. & 5\\\hline
+\cellcolor{sprint2}E4-3 & Au moins 95~\% des numéros, courriels et noms annoncés sont masqués sur 100~transcriptions vérifiées à la main. Le résultat et les oublis sont publiés. & 3\\\hline
+\cellcolor{sprint2}E4-4 & Le budget quotidien n'est jamais dépassé. La probabilité de sélection de chaque appel est enregistrée. La part aléatoire est d'au moins 30~\%. & 5\\\hline
+\cellcolor{sprint2}E7-2 & 400~appels annotés en double, à l'aveugle. $\kappa$ d'au moins 0,70 entre annotateurs, sinon la taxonomie est clarifiée puis l'annotation reprise. & 8\\\hline
+\multicolumn{2}{|r|}{\textbf{Total}} & \textbf{47}\\\hline
+\end{xltabular}}
+
+\needspace{8\baselineskip}
+\section{Analyse des besoins}
+\subsection{Acteurs}
+\begin{itemize}
+  \item \textbf{Annotateur métier} : qualifie les appels du jeu de référence ;
+  \item \textbf{Fournisseur de modèle} : reçoit uniquement un texte masqué, sans le tag ;
+  \item \textbf{Administrateur} : lance les traitements, règle les quotas et corrige les rôles des voix.
+\end{itemize}
+
+\subsection{Diagramme de cas d'utilisation}
+La figure~\ref{fig:s2-uc} présente les interactions du sprint. L'audit \emph{inclut} toujours le masquage et la réservation du quota : aucun chemin ne permet de les contourner.
+
+\diagramme[0.92\textwidth]{s2-cas-utilisation}{Sprint 2 : diagramme de cas d'utilisation}{fig:s2-uc}
+
+\subsection{Description textuelle : auditer un appel sous quota}
+
+Le tableau~\ref{tab:s2-uc} décrit le cas principal du sprint.
+
+\begin{table}[H]\small
+\caption{Description textuelle : \og Auditer un appel sous quota \fg}\label{tab:s2-uc}
+\begin{tabularx}{\textwidth}{|P{3.2cm}|L|}
+\hline
+\multicolumn{2}{|c|}{\cellcolor{entete}\textbf{Cas d'utilisation : auditer un appel sous quota}}\\\hline
+\textbf{Objectif} & Proposer une qualification étayée par une preuve, sans que le modèle connaisse le tag de l'agent.\\\hline
+\textbf{Acteurs} & Administrateur (lance le traitement)\newline Fournisseur de modèle (système externe)\\\hline
+\textbf{Pré-condition} & L'appel est exploitable, retenu par l'échantillon et non conclu par une règle.\\\hline
+\textbf{Post-condition} & Le code, la confiance, la preuve et le statut sont enregistrés, et le quota est soldé.\\\hline
+\textbf{Scénario principal} & \textbf{1.} L'appel est transcrit et les voix sont séparées.\newline \textbf{2.} Les règles textuelles sont appliquées.\newline \textbf{3.} Les données personnelles sont masquées.\newline \textbf{4.} Le quota est réservé, puis le texte est envoyé sans le tag.\newline \textbf{5.} Le code compare la réponse au tag de l'agent.\\\hline
+\textbf{Scénarios alternatifs} & \textbf{[A1]} Quota épuisé : appel reporté sans perte.\newline \textbf{[A2]} Réponse sans indice dans la conversation : statut \texttt{REVIEW}.\\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Diagramme de séquence}
+La figure~\ref{fig:s2-sq} détaille les échanges entre les composants. Le tag est transmis aux règles, qui en ont besoin pour vérifier sa plausibilité, mais jamais au modèle.
+
+\diagramme[0.71\textwidth]{s2-sequence}{Sprint 2 : audit d'un appel sous quota}{fig:s2-sq}
+
+\section{Conception}
+La figure~\ref{fig:s2-cl} présente les classes principales. \texttt{Audit} ne dépend d'aucun fournisseur particulier. Le routeur choisit un modèle et le gestionnaire de ressources autorise ou refuse la dépense. \texttt{Voiceprint} apparaît parce que la classe existe dans le prototype ; son stockage reste désactivé en cible, sauf avis favorable.
+
+\diagramme[0.97\textwidth]{s2-classes}{Sprint 2 : diagramme de classes}{fig:s2-cl}
+
+\needspace{9\baselineskip}
+\section{Livrables}
+\begin{itemize}
+  \item Gestionnaire de quotas, masquage et audit à l'aveugle ;
+  \item Jeu de référence annoté et premier rapport de qualité ;
+  \item Échantillonneur sous budget, avec probabilités de sélection ;
+  \item Chaîne de transcription et de diarisation sur carte graphique.
+\end{itemize}
+
+\section{Risques et critères de sortie}
+
+Le tableau~\ref{tab:s2-r} associe une réponse à chaque risque du sprint.
+
+\begin{table}[H]\small
+\caption{Risques du sprint 2}\label{tab:s2-r}
+\begin{tabularx}{\textwidth}{|L|L|}
+\hline
+\entete \textbf{Risque} & \textbf{Réponse}\\\hline
+Qualité insuffisante sur les appels mono à 8~kHz & Demander des enregistrements stéréo à la téléphonie, afficher l'incertitude\\\hline
+Changement de prix ou retrait d'un modèle & Chaîne de fournisseurs, version de modèle conservée avec chaque audit\\\hline
+Annotation plus longue que prévu & Commencer par 200~appels, compléter pendant le sprint~3\\\hline
+Carte graphique livrée en retard & Location temporaire dans une zone autorisée, ou lot réduit sur processeur\\\hline
+Fuite de données par le texte & Contrat de confidentialité, essais de masquage, option sans modèle externe\\\hline
+\end{tabularx}
+\end{table}
+
+\begin{termine}
+\textbf{Critères de sortie.} Le sprint est terminé lorsque :
+\begin{itemize}
+  \item \num{5000}~appels sont traités en 24~heures ;
+  \item la définition commune (section~\ref{sec:dod}) est satisfaite ;
+  \item la précision des écarts et le rappel sont publiés avec leur intervalle de confiance ;
+  \item aucun fichier audio ne quitte le périmètre interne, ce qu'une capture réseau confirme.
+\end{itemize}
+\end{termine}
+
+\FloatBarrier
+\section*{Conclusion}
+À l'issue du sprint~2, un échantillon connu est audité à coût borné et la qualité de l'audit est mesurée. Le sprint~3 met ces résultats entre les mains des managers.
+\colorlet{entete}{neutre}
+\renewcommand{\placefig}{htb}

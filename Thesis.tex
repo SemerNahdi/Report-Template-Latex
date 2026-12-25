@@ -1,0 +1,69 @@
+% Rapport de projet de fin d'études : CallGuard
+% Compilation : latexmk -xelatex Thesis.tex   (Overleaf : compilateur XeLaTeX)
+\documentclass{PoliMi3i_thesis}
+\newcommand{\docstage}{final}
+\usepackage{Configurations/12-CallGuard}
+
+\graphicspath{{./Figures/}}
+\addbibresource{Bibliography/CallGuard.bib}
+
+\setupglossaries{nogroupskip=true,toc=false}
+\setglossarystyle{long}
+\renewcommand{\glossarypreamble}{\markboth{Sigles et abréviations}{Sigles et abréviations}}
+\setlength\glsdescwidth{0.78\hsize}
+\renewcommand{\glsnamefont}[1]{\textbf{#1}}
+\setlength{\LTleft}{0pt}
+\makenoidxglossaries
+\input{Metadata/Glossary}
+\input{Metadata/Chiffres} % généré par Modele/modele_economique.py
+
+\begin{document}
+
+\fancypagestyle{plain}{%
+\fancyhf{}\fancyhead[RO,LE]{\thepage}%
+\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}}
+
+\pagestyle{empty}
+\hypersetup{pageanchor=false}
+\input{Matter/Couverture}
+\cleardoublepage
+
+\startpreamble
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+% Les pages liminaires ne figurent pas dans la table des matières
+\let\ajoutertdm\addcontentsline
+\renewcommand{\addcontentsline}[3]{}
+\input{Matter/00-Abstract}
+\input{Matter/01-Acknowledgements}
+\input{Matter/02-AIDeclaration}
+
+\tableofcontents
+\listoffigures
+{\let\clearpage\relax\let\cleardoublepage\relax\vspace{1.2cm}\listoftables}
+\fancyhead[LO, RE]{\bfseries \textcolor{bluepoli}{|} Liste des tableaux}
+\glsaddall
+\printnoidxglossary[type=\acronymtype, title={Sigles et abréviations}, nonumberlist, sort=letter]
+
+\let\addcontentsline\ajoutertdm
+\mainmatter
+\input{Chapters/00-Introduction}
+\input{Chapters/01-Contexte}
+\input{Chapters/02-Etat-de-l-art}
+\input{Chapters/03-Modele-metier}
+\input{Chapters/04-Gouvernance}
+\input{Chapters/05-Processus-cible}
+\input{Chapters/06-Architecture}
+\input{Chapters/07-Backlog}
+\input{Chapters/08-Sprint1}
+\input{Chapters/09-Sprint2}
+\input{Chapters/10-Sprint3}
+\input{Chapters/11-Evaluation-limites}
+\input{Chapters/12-Conclusion}
+
+\addtocontents{toc}{\vspace{1.2em}}
+\chapter*{Bibliographie}
+{\renewcommand*{\bibfont}{\small}\emergencystretch=3em\printbibliography[heading=none]\clearpage}
+\appendix
+\input{Matter/Annexes-CallGuard}
+\end{document}

@@ -1,0 +1,88 @@
+\chapter{Contexte et diagnostic du service}
+\label{ch:contexte}
+
+\section*{Introduction}
+Ce chapitre présente le service étudié et la façon dont les qualifications y sont contrôlées aujourd'hui. Il mesure ensuite le goulot d'étranglement, puis distingue ce qui relève du volume et ce qui relève de la méthode d'échantillonnage.
+
+\section{Le service et ses acteurs}
+Le centre étudié réalise de la prospection téléphonique sortante auprès de professionnels, avec pour objectif principal la prise de rendez-vous. À la fin de chaque appel, l'agent choisit une qualification, appelée aussi \emph{tag}, dans une liste fermée. La taxonomie du prototype en compte 28, de \texttt{OK\_RDV} à \texttt{REPONDEUR}, et leur associe une valeur commerciale de 0 à~3 (annexe~\ref{an:taxonomie}).
+Le tableau~\ref{tab:acteurs} résume ce que chaque partie prenante attend du service et ce qu'elle peut en craindre.
+
+\begin{table}[htb]\small
+\caption{Parties prenantes et attentes}\label{tab:acteurs}
+\begin{tabularx}{\textwidth}{|P{3.1cm}|L|L|}
+\hline
+\entete \textbf{Acteur} & \textbf{Attente} & \textbf{Crainte légitime}\\\hline
+Agent & Être évalué sur des faits, pouvoir expliquer & Être sanctionné par une machine\\\hline
+Manager & Savoir quoi écouter, gagner du temps & Voir son jugement dévalué, être surveillé\\\hline
+Direction commerciale & Des statistiques fiables, moins de contacts perdus & Un investissement sans effet mesurable\\\hline
+Administrateur & Un système stable aux coûts bornés & Des quotas épuisés, des incidents opaques\\\hline
+Client appelé & Voir ses refus respectés & L'usage de sa voix à son insu\\\hline
+Référent données & Un traitement proportionné et documenté & Une surveillance généralisée\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Le processus actuel}
+La figure~\ref{fig:asis} représente le processus observé. La vérification dépend entièrement de l'initiative du manager : rien ne dit pourquoi un appel a été choisi, et un contrôle conforme ne laisse en général aucune trace.
+
+\diagramme[0.92\textwidth]{01-processus-actuel}{Processus actuel de contrôle des qualifications}{fig:asis}
+
+\section{Ordre de grandeur du goulot}
+\label{sec:goulot}
+L'entreprise fournit le volume quotidien. Les autres paramètres sont des hypothèses, choisies pour être plausibles et vérifiables : 850~agents\Hy{} à 200~appels par jour, 50~managers\Hy{} consacrant chacun 1~h~30 par jour au picking\Hy, et 5~minutes par contrôle\Hy. Cette dernière durée comprend la recherche de l'enregistrement, son écoute (132,7~s en moyenne sur le corpus pilote\M) et la notation.
+Le tableau~\ref{tab:goulot} donne la capacité de contrôle qui en résulte.
+
+\begin{table}[htb]\small
+\caption{Capacité du picking manuel}\label{tab:goulot}
+\begin{tabularx}{\textwidth}{|L|r|}
+\hline
+\entete \textbf{Grandeur} & \textbf{Valeur}\\\hline
+Temps de picking cumulé & \VHeuresPickingJour~h par jour\\\hline
+Appels contrôlés & \VEcoutesJour{} par jour\\\hline
+Couverture & \VCouvManuelle~\% des appels\\\hline
+Coût annuel du picking & \VCoutPickingAn~TND\\\hline
+Écoutes par agent et par mois & \VEcoutesAgentMois\\\hline
+Audio produit chaque jour & \VHeuresAudioJour~h\\\hline
+Effectif nécessaire pour tout écouter & \VEtpExhaustif~ETP\\\hline
+Coût annuel d'une écoute exhaustive & \VCoutExhaustifAn~millions de TND\\\hline
+\end{tabularx}
+\end{table}
+
+L'écoute exhaustive demanderait plus de deux fois l'effectif des agents eux-mêmes. Recruter ne peut donc pas résoudre le problème. Pour comparaison, McKinsey situe le contrôle manuel habituel sous 5~\% des conversations \cite{mckinseyqa}.
+
+La durée moyenne vient d'un corpus où les appels aboutis sont probablement surreprésentés. Le volume d'audio réel est donc sans doute inférieur, mais le constat tient même si la durée est divisée par trois.
+
+\section{Ce que la statistique reproche vraiment au picking}
+\label{sec:statistique}
+Une faible couverture ne suffit pas à invalider un contrôle. La précision d'un sondage dépend surtout de la \emph{taille} de l'échantillon, très peu de la part qu'il représente dans une grande population \cite{cochran1977sampling}. Pour une proportion $p$ estimée sur $n$~appels tirés au hasard, la marge d'erreur à 95~\% vaut :
+\[ e = 1{,}96\sqrt{\frac{p(1-p)}{n}} \]
+Avec $p=20~\%$ d'erreurs, \VEcoutesJour~écoutes par jour donneraient une marge de $\pm$\VMargeGlobale~points sur le taux global, ce qui serait tout à fait satisfaisant. Les faiblesses se situent ailleurs.
+
+\begin{itemize}
+  \item \textbf{Le jugement varie} : deux managers peuvent qualifier différemment le même appel. L'accord entre évaluateurs, mesurable par le $\kappa$ de Cohen \cite{cohen1960kappa}, n'est pas suivi aujourd'hui.
+  \item \textbf{Les erreurs rares échappent} : un appel mal qualifié a \VCouvManuelle~\% de chances d'être écouté. Trois erreurs graves commises le même jour ont seulement \VProbaTroisErreurs~\% de chances d'en laisser apparaître une.
+  \item \textbf{L'échantillon n'est pas aléatoire} : le manager choisit des appels qui l'intéressent ou des agents qu'il suit déjà. La formule précédente ne s'applique plus, et l'erreur commise est inconnue.
+  \item \textbf{L'échantillon est trop petit là où la décision se prend} : l'évaluation porte sur un agent, pas sur le centre. Avec \VEcoutesAgentMois~écoutes par mois, la marge atteint $\pm$\VMargeAgent~points : un agent à 20~\% d'erreurs ne se distingue pas d'un agent à 10~\%. Il faudrait \VTailleAgent~écoutes par agent pour descendre à $\pm5$~points, soit \VEcoutesNecessairesMois~écoutes par mois contre \VEcoutesDispoMois~disponibles.
+\end{itemize}
+
+Le tableau~\ref{tab:besoins} relie chaque constat au besoin qu'il fait naître.
+
+\begin{table}[htb]\small
+\caption{Du constat au besoin}\label{tab:besoins}
+\begin{tabularx}{\textwidth}{|L|L|L|}
+\hline
+\entete \textbf{Constat} & \textbf{Conséquence pour le service} & \textbf{Besoin}\\\hline
+Volume inaccessible à l'écoute & Erreurs découvertes par hasard & Premier niveau automatique sur tous les appels\\\hline
+Choix subjectif & Évaluations contestables & Sélection explicite, en partie aléatoire\\\hline
+Trop peu d'écoutes par agent & Coaching peu fondé & Plus d'audits de contenu par agent\\\hline
+Écoute intégrale & Coût élevé par contrôle & Accès direct au passage de preuve\\\hline
+Absence de trace & Ni preuve ni apprentissage & Historique de chaque décision\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Périmètre}
+Le projet porte sur la \emph{conformité de la qualification}. Il ne note ni le ton, ni l'émotion, ni la performance commerciale de l'agent. Il ne prend aucune décision disciplinaire et n'intervient pas pendant l'appel. L'import depuis Google Drive ou un autre stockage en ligne est exclu : les fichiers entrent par un dossier surveillé ou un envoi manuel, sur l'infrastructure interne.
+
+\FloatBarrier
+\section*{Conclusion}
+Le picking manuel ne peut pas suivre le volume, et son échantillon ne permet pas de juger un agent avec équité. Le besoin porte donc sur un premier niveau automatique, une sélection explicite et une trace de chaque décision. Le chapitre~\ref{ch:etat} situe ces besoins dans la littérature et compare les solutions possibles.

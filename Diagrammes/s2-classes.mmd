@@ -1,0 +1,61 @@
+classDiagram
+    direction TB
+    class Transcript {
+        +int call_id
+        +json segments
+        +str asr_model
+        +str roles_by
+        +str roles_confidence
+    }
+    class Voiceprint {
+        +str id_tv
+        +str model
+        +blob agent
+        +str source
+    }
+    class Audit {
+        +str real_outcome
+        +str status
+        +str mismatch_kind
+        +str evidence
+        +float confidence
+        +str prompt_version
+        +json flags
+    }
+    class AuditCache {
+        +str key
+        +json result
+        +int hits
+    }
+    class Sampler {
+        +float rate
+        +float high_risk_rate
+        +int min_history
+        +why(call_ref, agent_id) str
+    }
+    class ResourceManager {
+        +dict slots
+        +dict limits
+        +acquire(preferences) Lease
+        +settle(real_cost)
+        +cooldown(delay)
+    }
+    class Ledger {
+        +reserve(cost)
+        +usage(window) float
+    }
+    class LLMRouter {
+        +list chain
+        +classify(context) dict
+    }
+    class PiiMasker {
+        +mask_pii(text) str
+    }
+    Transcript "1" --> "0..1" Audit : produit
+    Transcript "1" --> "0..1" Voiceprint : conserve
+    LLMRouter ..> Audit : renseigne
+    AuditCache <-- LLMRouter : consulte
+    PiiMasker <-- LLMRouter : masque avant envoi
+    LLMRouter --> ResourceManager : demande un créneau
+    ResourceManager --> Ledger : compte
+    Sampler ..> Audit : lit le risque

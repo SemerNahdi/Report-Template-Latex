@@ -1,0 +1,26 @@
+flowchart LR
+    MG([Manager])
+    AD([Administrateur])
+    DP([Référent données])
+    subgraph S[CallGuard · Sprint 3]
+        direction TB
+        U1(["Consulter indicateurs et agents"])
+        U2(["Écouter le passage de preuve"])
+        U3(["Approuver ou corriger"])
+        U4(["Consigner la décision"])
+        U5(["Relancer un audit"])
+        U6(["Gérer comptes et périmètres"])
+        U7(["Consulter le journal d'usage"])
+        U8(["Régler les durées de conservation"])
+        U9(["Purger et tracer la purge"])
+    end
+    MG --- U1
+    MG --- U2
+    MG --- U3
+    U3 -.->|include| U4
+    AD --- U5
+    AD --- U6
+    AD --- U7
+    DP --- U7
+    DP --- U8
+    U8 -.->|include| U9

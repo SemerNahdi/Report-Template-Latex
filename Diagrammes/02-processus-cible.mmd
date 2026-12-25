@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph L1["1 · Ingestion"]
+        direction LR
+        A([Enregistrement<br/>+ tag agent]) --> B[Empreinte<br/>SHA-256] --> C[Copie connue :<br/>écartée, journalisée]
+    end
+    subgraph L2["2 · Préparation locale"]
+        direction LR
+        E[ffmpeg<br/>16 kHz, niveau] --> F[Silero VAD<br/>durée de parole] --> G[Filtre<br/>acoustique]
+    end
+    subgraph L3["3 · Compréhension"]
+        direction LR
+        H[faster-whisper<br/>transcription] --> I[Diarisation<br/>et rôle agent] --> J[Règles<br/>taxonomy.yaml]
+    end
+    subgraph L4["4 · Audit IA sous quota"]
+        direction LR
+        K[Échantillon<br/>par risque] --> L[Masquage des<br/>données] --> M[Modèle aveugle<br/>au tag agent]
+    end
+    subgraph L5["5 · Décision humaine"]
+        direction LR
+        N[Comparaison<br/>par code] --> O[Manager : approuve<br/>ou corrige] --> P[(Historique en<br/>ajout seul)]
+    end
+    L1 -->|nouvel appel| L2
+    L2 -->|appel exploitable| L3
+    L3 -->|indécis| L4
+    L4 -->|code, confiance, preuve| L5
+    L2 -->|silence, tonalité| L5
+    L3 -->|tranché sans quota| L5

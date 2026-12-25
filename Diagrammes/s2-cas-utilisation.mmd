@@ -1,0 +1,27 @@
+flowchart LR
+    AD([Administrateur])
+    AN([Annotateur métier])
+    LLM([Fournisseur de modèle])
+    subgraph S[CallGuard · Sprint 2]
+        direction TB
+        U1(["Lancer ou arrêter un traitement"])
+        U2(["Transcrire et séparer les voix"])
+        U3(["Corriger les rôles agent / client"])
+        U4(["Auditer sans voir le tag"])
+        U5(["Masquer les données personnelles"])
+        U6(["Réserver le quota"])
+        U7(["Configurer moteurs et quotas"])
+        U8(["Annoter le jeu de référence"])
+        U9(["Mesurer la calibration"])
+    end
+    AD --- U1
+    AD --- U3
+    AD --- U7
+    AD --- U9
+    AN --- U8
+    U1 -.->|include| U2
+    U1 -.->|include| U4
+    U4 -.->|include| U5
+    U4 -.->|include| U6
+    U9 -.->|include| U8
+    LLM --- U4

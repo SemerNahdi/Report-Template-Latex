@@ -1,0 +1,23 @@
+flowchart LR
+    AD([Administrateur])
+    SYS([Dossier surveillé])
+    subgraph S[CallGuard · Sprint 1]
+        direction TB
+        U1(["S'authentifier"])
+        U2(["Importer des enregistrements"])
+        U3(["Déposer un lot d'appels"])
+        U4(["Vérifier l'unicité SHA-256"])
+        U5(["Normaliser et mesurer la parole"])
+        U6(["Modifier la taxonomie"])
+        U7(["Appliquer les règles sans IA"])
+        U8(["Suivre la file de traitement"])
+    end
+    AD --- U1
+    AD --- U2
+    AD --- U6
+    AD --- U8
+    SYS --- U3
+    U2 -.->|include| U4
+    U3 -.->|include| U4
+    U3 -.->|include| U5
+    U7 -.->|include| U5

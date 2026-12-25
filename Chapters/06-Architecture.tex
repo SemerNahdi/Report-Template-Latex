@@ -1,0 +1,134 @@
+\chapter{Architecture technique et arbitrages}
+\label{ch:architecture}
+
+\section*{Introduction}
+Ce chapitre décrit l'architecture de CallGuard et justifie les choix techniques. Pour chaque choix, il indique la contrepartie et le seuil à partir duquel il faudrait le réviser.
+
+\section{Vue d'ensemble}
+L'architecture vise la sobriété : un serveur interne, peu de services et une base dans un fichier. Elle convient à une équipe réduite et rend le système facile à comprendre. Le navigateur ne contacte que Next.js, qui relaie les demandes à l'API.
+
+\diagramme[0.95\textwidth]{04-architecture}{Architecture cible et frontière de confiance}{fig:archi}
+
+Le tableau~\ref{tab:choix} justifie les choix principaux.
+
+\begin{table}[htb]\small
+\caption{Choix techniques et contreparties}\label{tab:choix}
+\begin{tabularx}{\textwidth}{|P{2.8cm}|P{3.1cm}|L|L|}
+\hline
+\entete \textbf{Besoin} & \textbf{Choix} & \textbf{Raison} & \textbf{Contrepartie}\\\hline
+Persistance & SQLite, mode WAL & Aucune administration, transactions & Un seul écrivain à la fois\\\hline
+API & FastAPI & Schéma OpenAPI, validation & Tâches de fond dans un seul processus\\\hline
+Transcription & \texttt{faster-whisper} & Local, sans coût à l'usage & Lent sur processeur\\\hline
+Voix & WeSpeaker, repli SpeechBrain & Modèles publics, sans jeton & Appels mono difficiles\\\hline
+Règles & YAML versionné & Lisible par le métier & Seuils à calibrer\\\hline
+Audit & Chaîne de modèles & Continuité si l'un tombe & Réponses hétérogènes\\\hline
+Interface & Next.js, TypeScript & Rendu serveur, typage de bout en bout & Deux environnements à maintenir\\\hline
+\end{tabularx}
+\end{table}
+
+\section{SQLite, WAL et checkpoints}
+En mode WAL, les écritures sont ajoutées à un journal séparé. Les lecteurs ne bloquent pas l'écrivain et l'écrivain ne bloque pas les lecteurs, mais un seul écrivain est actif à la fois \cite{sqlitewal}. Ce comportement correspond au besoin : l'interface lit pendant que le traitement écrit. Le prototype règle \texttt{synchronous=NORMAL}, une attente de 30~s en cas de verrou et les clés étrangères.
+
+Le journal doit être périodiquement reversé dans la base : c'est le \emph{checkpoint}. Le prototype s'en remet au mécanisme automatique, déclenché par défaut à \num{1000}~pages. Le journal observé, 4,1~Mo pour une base de 10,7~Mo, est cohérent avec ce seuil\M. Une lecture très longue peut toutefois empêcher le journal d'être réinitialisé et le laisser grossir. La cible ajoute :
+\begin{itemize}
+  \item une alerte lorsque le journal dépasse 64~Mo ;
+  \item un checkpoint \texttt{TRUNCATE} planifié en période creuse ;
+  \item des transactions de lecture courtes, sans attente réseau ;
+  \item une sauvegarde par l'API dédiée de SQLite, jamais par simple copie du fichier.
+\end{itemize}
+
+\textbf{Limite de ce choix.} Si seuls \num{5000}~appels par jour portent une transcription, la base croît d'environ \VBaseAnGo~Go par an. Si tous étaient transcrits, elle croîtrait de \VBaseAnToutGo~Go. Le passage à PostgreSQL est décidé d'avance si l'un de ces seuils est franchi : base de plus de 100~Go, attente d'écriture supérieure à 500~ms au 95\ieme~centile, ou besoin d'un second serveur d'écriture.
+
+\section{Chaîne audio et parole}
+La parole est traitée localement. Le tableau~\ref{tab:mesures} donne les performances observées.
+
+\begin{table}[htb]\small
+\caption{Mesures du prototype sur un ordinateur portable sans carte graphique [M]}\label{tab:mesures}
+\begin{tabularx}{\textwidth}{|L|r|L|}
+\hline
+\entete \textbf{Mesure} & \textbf{Valeur} & \textbf{Conditions}\\\hline
+Préparation audio & 1,2~s & Médiane, 141~appels\\\hline
+Transcription locale, banc d'essai & RTF 0,30 & 14~appels, 9~fils d'exécution\\\hline
+Traitement local, lot réel & RTF 1,03 & 384~appels, diarisation et attentes incluses\\\hline
+Diarisation & 27,8~s & Moyenne, 137~appels\\\hline
+Mots attribués à la bonne voix, mono & 90,2~\% & 713~mots, 7~appels annotés par une personne\\\hline
+Jetons par audit & \num{2792} & Moyenne, 127~appels\\\hline
+\end{tabularx}
+\end{table}
+
+\paragraph{SpeechBrain et WeSpeaker.} Le prototype utilise WeSpeaker par défaut pour la diarisation. SpeechBrain (ECAPA-TDNN) sert de solution de repli et compare la voix à un enregistrement de référence de l'agent, lorsqu'il est fourni. Le mot-repère \og local. \fg{} complète ces modèles : il dit \emph{qui} est l'agent, alors que la diarisation dit seulement que deux voix diffèrent.
+
+\paragraph{Exclusions.} Ni pyannote ni Google Drive ne sont utilisés. Le premier impose un modèle à accès contrôlé, le second ferait sortir des enregistrements du périmètre interne.
+
+\paragraph{Transcription hébergée.} Le prototype peut confier l'audio à des services externes : 213~appels du pilote ont ainsi été transcrits par Groq\M. \textbf{Cette voie transmet la voix sans masquage.} La cible la désactive (\texttt{ASR\_CHAIN=local}). Seul du texte masqué quitte alors le périmètre.
+
+\section{Dimensionnement au volume réel}
+\label{sec:capacite}
+Le prototype traite des centaines d'appels, pas \num{170000}. Le tableau~\ref{tab:capacite} extrapole les mesures.
+
+\begin{table}[htb]\small
+\caption{Charge quotidienne estimée}\label{tab:capacite}
+\begin{tabularx}{\textwidth}{|L|r|L|}
+\hline
+\entete \textbf{Traitement} & \textbf{Charge par jour} & \textbf{Conséquence}\\\hline
+Préparation de tous les appels & \VHeuresPrep~h & \VCouloirsPrep~traitements parallèles sur 20~h\\\hline
+Audio des \num{5000}~appels audités & \VHeuresAudioIA~h &\\\hline
+\quad sur processeur, banc d'essai & \VHeuresCpuBanc~h & Plusieurs machines\\\hline
+\quad sur processeur, lot réel & \VHeuresCpuReel~h & Non réaliste\\\hline
+\quad sur carte graphique (40 fois [H]) & \VHeuresGpu~h & Une carte suffit\\\hline
+Diarisation des \num{5000}~appels & \VHeuresDiar~h & 2~traitements parallèles\\\hline
+Transcription de tous les appels, carte graphique & \VHeuresGpuTout~h & Au moins 8~cartes sur 20~h\\\hline
+Jetons pour \num{5000}~audits & \VJetonsJour~millions & Contrat payant nécessaire\\\hline
+Audio reçu & \VAudioJourGo~Go & Purge rapide indispensable\\\hline
+\end{tabularx}
+\end{table}
+
+Deux conclusions s'imposent. Une carte graphique est nécessaire dès le pilote. Les offres gratuites, suffisantes pour la démonstration, ne le sont pas en production : les limites chiffrées connues autorisent environ \VLlmGratuitJour~audits par jour, et certaines interdisent l'usage commercial. Un contrat, assorti d'engagements de confidentialité, est un préalable.
+
+\section{Le filtrage avant IA comme décision d'architecture}
+Placer les règles avant le modèle a trois effets. Le \textbf{coût} baisse, car un appel tranché ne consomme aucun quota. L'\textbf{explication} est directe : \og un rendez-vous ne peut pas être pris en 12~secondes \fg{} se comprend et se conteste. La \textbf{stabilité} est assurée, puisque la même entrée donne toujours la même réponse. En contrepartie, un seuil mal réglé produit une erreur systématique. Chaque règle sera donc évaluée séparément sur le jeu de référence et retirée si sa précision est inférieure à 95~\%.
+
+\section{Interface Next.js et TypeScript}
+L'interface recherche la sobriété des applications d'Apple : peu de couleurs, une hiérarchie nette, des mouvements brefs qui expliquent un changement d'état. Ces choix répondent à un usage intensif.
+Le tableau~\ref{tab:ui} relie chaque choix d'interface à son bénéfice.
+
+\begin{table}[htb]\small
+\caption{Choix d'interface et bénéfice pour le manager}\label{tab:ui}
+\begin{tabularx}{\textwidth}{|P{4.4cm}|L|L|}
+\hline
+\entete \textbf{Choix} & \textbf{Mise en œuvre} & \textbf{Bénéfice}\\\hline
+Chiffres alignés & \texttt{tabular-nums} & Comparer sans que les colonnes bougent\\\hline
+Courbe de mouvement unique & \texttt{cubic-bezier(0.22, 1, 0.36, 1)} & Réponse immédiate, arrêt progressif\\\hline
+Lecture audio fluide & \texttt{requestAnimationFrame} & Curseur dessiné à chaque image\\\hline
+Déplacement dans l'audio & Une seule requête, au relâchement & Pas de rafale de requêtes\\\hline
+Panneaux selon le rôle & Contrôle dans la page et dans l'API & Écran limité à l'utile\\\hline
+Statuts & Icône, libellé et couleur & Lisible sans percevoir les couleurs\\\hline
+\end{tabularx}
+\end{table}
+
+Le curseur audio illustre un arbitrage technique. Le navigateur annonce la position environ quatre fois par seconde, ce qui produit des sauts visibles. L'interface lit donc l'horloge du lecteur à chaque image et modifie directement l'affichage, sans relancer le rendu de la page. L'audio est servi par morceaux (réponse HTTP~206), si bien qu'un saut vers la preuve ne télécharge pas tout l'enregistrement.
+
+\needspace{10\baselineskip}
+\section{Sécurité}
+Le tableau~\ref{tab:securite} compare l'existant et ce qui doit être prêt avant le pilote.
+
+\begin{table}[htb]\small
+\caption{Mesures de sécurité}\label{tab:securite}
+\begin{tabularx}{\textwidth}{|L|L|}
+\hline
+\entete \textbf{En place dans le prototype} & \textbf{À réaliser avant le pilote}\\\hline
+Mots de passe hachés par scrypt avec sel & Chiffrement du disque et des sauvegardes\\\hline
+Jeton de session stocké sous forme d'empreinte & Authentification à deux facteurs pour l'administrateur\\\hline
+Cookie inaccessible aux scripts, session de 12~h & Connexion à l'annuaire de l'entreprise\\\hline
+Cinq échecs de connexion autorisés par tranche de 5~min & Test d'intrusion\\\hline
+Appel hors périmètre : réponse 404 & Périmètre explicite obligatoire\\\hline
+Masquage du texte envoyé aux modèles & Mesure du taux d'oubli du masquage\\\hline
+Transcription traitée comme une donnée, jamais comme une consigne & Essais d'injection par la parole\\\hline
+\end{tabularx}
+\end{table}
+
+Le masquage repose sur des expressions régulières. Il ne reconnaît pas un nom prononcé sans formule d'introduction. Le texte transmis reste donc une donnée personnelle, au mieux pseudonymisée.
+
+\FloatBarrier
+\section*{Conclusion}
+L'architecture est volontairement simple et ses limites sont connues : un seul écrivain, une carte graphique indispensable et un contrat à conclure avec les fournisseurs de modèles. Le chapitre~\ref{ch:backlog} transforme ces constats en travail planifié.

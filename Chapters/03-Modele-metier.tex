@@ -1,0 +1,224 @@
+\chapter{Modèle métier et valeur économique}
+\label{ch:metier}
+
+\section*{Introduction}
+Ce chapitre traduit le besoin en modèle de service. Il chiffre l'investissement, l'exploitation et les gains selon trois scénarios, puis fixe les indicateurs, les rôles et la conduite du changement.
+
+\section{Proposition de valeur}
+CallGuard transforme une écoute au hasard en un contrôle gradué à trois niveaux.
+Le tableau~\ref{tab:niveaux} précise le volume traité par chacun.
+
+\begin{table}[htb]\small
+\caption{Les trois niveaux de contrôle}\label{tab:niveaux}
+\begin{tabularx}{\textwidth}{|P{3cm}|L|P{3.1cm}|P{3cm}|}
+\hline
+\entete \textbf{Niveau} & \textbf{Contrôle} & \textbf{Volume visé par jour} & \textbf{Part des appels}\\\hline
+1. Automatique & Unicité, durée, parole, cohérence élémentaire avec le tag & \num{170000} & 100~\%\\\hline
+2. Contenu & Transcription, règles textuelles, modèle de langage & \num{5000}\Hy & \VCouvIA~\%\\\hline
+3. Humain & Écoute ciblée et décision & \VRevuesJour\Hy & 0,7~\%\\\hline
+\end{tabularx}
+\end{table}
+
+L'expression \og 100~\% des appels contrôlés \fg{} serait trompeuse sans cette distinction. Le premier niveau couvre tout le flux, mais il ne comprend pas ce qui est dit. L'audit de contenu porte sur \VCouvIA~\% des appels, soit \VFacteurCouv~fois la couverture actuelle.
+Le tableau~\ref{tab:canvas} décrit le modèle de service.
+
+{\small
+\begin{xltabular}{\textwidth}{|P{3.6cm}|L|}
+\caption{Modèle de service (d'après le Business Model Canvas, adapté à un service interne)}\label{tab:canvas}\\
+\hline\entete \textbf{Bloc} & \textbf{Contenu}\\\hline\endfirsthead
+\hline\entete \textbf{Bloc} & \textbf{Contenu}\\\hline\endhead
+Bénéficiaires & Managers, direction commerciale ; indirectement agents et clients appelés\\\hline
+Proposition de valeur & Savoir quoi écouter, accéder à la preuve, garder la trace de la décision\\\hline
+Canaux & Application web interne, réunions de coaching\\\hline
+Relation & Formation, référents par équipe, voie de contestation pour l'agent\\\hline
+Activités clés & Ingestion, audit, revue, calibration, gouvernance\\\hline
+Ressources clés & Enregistrements, taxonomie, jeu de référence annoté, compétences données\\\hline
+Partenaires & Fournisseurs de modèles, téléphonie, référent données personnelles\\\hline
+Coûts & Développement, matériel, maintenance, annotation\\\hline
+Gains & Temps de contrôle réemployé, qualifications erronées évitées\\\hline
+\end{xltabular}}
+
+\section{Coût d'une mauvaise qualification}
+\label{sec:cout-erreur}
+Une erreur coûte selon son sens. Une qualification \emph{surestimée}, par exemple un rappel promis qui ne l'a jamais été, consomme du temps. Une qualification \emph{sous-estimée} enterre une piste. L'oubli d'un \texttt{NE\_PLUS\_APPELER} crée un risque juridique, que le modèle ne chiffre pas.
+Le tableau~\ref{tab:erreur} estime le coût moyen d'une erreur.
+
+\begin{table}[htb]\small
+\caption{Coût unitaire moyen d'une erreur coûteuse [H]}\label{tab:erreur}
+\begin{tabularx}{\textwidth}{|L|r|r|L|}
+\hline
+\entete \textbf{Conséquence} & \textbf{Part} & \textbf{Coût (TND)} & \textbf{Justification}\\\hline
+Rappel inutile & 70~\% & 0,67 & 4~min d'agent à 10~TND/h\\\hline
+Piste perdue ou refroidie & 25~\% & 4,00 & Fraction de la marge attendue\\\hline
+Faux rendez-vous & 5~\% & 10,00 & Préparation et déplacement\\\hline
+\textbf{Moyenne pondérée} & & \textbf{\VCoutUnitaireErreur} &\\\hline
+\end{tabularx}
+\end{table}
+
+En supposant que 25~\% des appels donnent lieu à une conversation\Hy{} et que 2~\% de ces conversations portent une erreur coûteuse\Hy, il se produirait \VErreursJour~erreurs par jour. L'exposition annuelle serait de \VExpositionAn~TND.
+
+\textbf{Ce taux de 2~\% est volontairement très inférieur à l'écart brut constaté par le prototype.} Sur les 611~appels du pilote, 311~qualifications (50,9~\%) diffèrent de celle proposée par l'IA\M. Ce chiffre n'est pas un taux d'erreur des agents : le corpus n'est pas représentatif, une partie des écarts oppose des catégories voisines, et l'IA se trompe aussi. L'utiliser pour chiffrer les gains rendrait le projet artificiellement rentable.
+
+\section{Investissement et exploitation}
+Le tableau~\ref{tab:budget} sépare la dépense initiale du coût annuel.
+
+\begin{table}[htb]\small
+\caption{Budget du projet et coût annuel d'exploitation [H], en TND}\label{tab:budget}
+\begin{tabularx}{\textwidth}{|L|r|L|r|}
+\hline
+\entete \textbf{Investissement} & \textbf{TND} & \textbf{Exploitation annuelle} & \textbf{TND}\\\hline
+Équipe, 12~semaines & \VCoutEquipe & Maintenance évolutive & \num{27000}\\\hline
+Serveur et carte graphique & \num{25000} & Jeu de référence annoté & \num{14400}\\\hline
+Analyse d'impact et conseil juridique & \num{8000} & Hébergement, énergie, sauvegarde & \num{6000}\\\hline
+Formation & \num{6000} & API de modèles de langage & \num{6000}\\\hline
+Aléas, 20~\% & \VCoutAleas & Revue annuelle de conformité & \num{4000}\\\hline
+\textbf{Total} & \textbf{\VCapex} & \textbf{Total} & \textbf{\VRun}\\\hline
+\end{tabularx}
+\end{table}
+
+Le coût horaire d'un manager est fixé à 18~TND\Hy, soit \num{2500}~TND brut par mois majorés de 25~\% de charges. Cette rémunération se situe dans les fourchettes publiées pour les superviseurs en Tunisie \cite{salaires}. Aux tarifs indicatifs retenus, les modèles de langage coûteraient environ \VCoutLlmAn~TND par an pour \num{5000}~audits quotidiens. Le budget prévoit cinq fois plus, car les prix et la longueur des consignes peuvent changer. Le jeu de référence coûte donc plus cher que l'IA : c'est la \emph{mesure de la qualité} qui pèse, plus que le calcul.
+
+\section{Gains attendus}
+Deux gains sont retenus.
+\begin{itemize}
+  \item \textbf{Erreurs évitées} : la détection plus rapide et le retour aux agents réduisent les erreurs coûteuses. L'ampleur de cette baisse est l'inconnue majeure du projet.
+  \item \textbf{Temps de contrôle} : le manager passe de 1~h~30 à 1~h par jour\Hy. Cela libère \VHeuresLibereesAn~heures par an, valorisées \VValeurTempsAn~TND. Une heure libérée ne devient un gain que si elle est réemployée, en coaching par exemple. Chaque scénario n'en compte donc qu'une partie. Aucune suppression de poste n'est supposée.
+\end{itemize}
+
+Le tableau~\ref{tab:scenarios} compare les trois scénarios.
+
+{\small
+\begin{xltabular}{\textwidth}{|L|r|r|r|}
+\caption{Trois scénarios économiques, en TND}\label{tab:scenarios}\\
+\hline\entete & \textbf{Prudent} & \textbf{Central} & \textbf{Favorable}\\\hline\endfirsthead
+\hline\entete & \textbf{Prudent} & \textbf{Central} & \textbf{Favorable}\\\hline\endhead
+Part du temps libéré réemployée [H] & 30~\% & 60~\% & 90~\%\\\hline
+Baisse des erreurs coûteuses [H] & 5~\% & 20~\% & 35~\%\\\hline
+Dérive du budget projet [H] & +30~\% & 0 & 0\\\hline
+Investissement & \VPrudentInvest & \VCentralInvest & \VFavorableInvest\\\hline
+Gain annuel, temps & \VPrudentGainTemps & \VCentralGainTemps & \VFavorableGainTemps\\\hline
+Gain annuel, erreurs évitées & \VPrudentGainErreurs & \VCentralGainErreurs & \VFavorableGainErreurs\\\hline
+Résultat annuel en régime établi & \VPrudentNet & \VCentralNet & \VFavorableNet\\\hline
+Retour sur investissement & jamais & \VCentralRetour~mois & \VFavorableRetour~mois\\\hline
+Solde cumulé à trois ans & \VPrudentCumul & \VCentralCumul & \VFavorableCumul\\\hline
+VAN à trois ans, taux de 10~\% & \VPrudentVan & \VCentralVan & \VFavorableVan\\\hline
+ROI à trois ans (solde / coûts totaux) & \VPrudentRoi~\% & \VCentralRoi~\% & \VFavorableRoi~\%\\\hline
+\end{xltabular}}
+
+La première année ne compte que la moitié des gains, le temps que les pratiques s'installent. Les durées partent de la mise en service, donc après les 12~semaines de projet et le pilote.
+
+\begin{figure}[htb]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\textwidth,height=7.2cm,xmin=0,xmax=3,ymin=-180,ymax=420,
+  xtick={0,1,2,3},xticklabels={Mise en service,An 1,An 2,An 3},
+  ylabel={Solde cumulé (milliers de TND)},ylabel style={font=\small},tick label style={font=\small},
+  axis lines=left,axis line style={gray!60},tick style={gray!60},ymajorgrids,grid style={gray!18},clip=false,
+  /pgf/number format/use comma,/pgf/number format/1000 sep={\,}]
+\addplot[gray!70,thin,forget plot] coordinates {(0,0) (3,0)};
+\addplot[serieA,line width=1.4pt,mark=*,mark size=2pt] coordinates {\CourbeCentral};
+\addplot[serieB,line width=1.4pt,mark=square*,mark size=2pt] coordinates {\CourbePrudent};
+\addplot[serieC,line width=1.4pt,mark=triangle*,mark size=2.6pt] coordinates {\CourbeFavorable};
+\node[anchor=west,font=\small] at (axis cs:3.04,374) {Favorable};
+\node[anchor=west,font=\small] at (axis cs:3.04,130) {Central};
+\node[anchor=west,font=\small] at (axis cs:3.04,-137) {Prudent};
+\end{axis}
+\end{tikzpicture}
+\caption{Seul le scénario prudent ne rembourse pas l'investissement en trois ans}\label{fig:cumul}
+\end{figure}
+
+\section{Lecture critique et seuil de rentabilité}
+Trois enseignements comptent plus que le ROI central.
+\begin{enumerate}
+  \item \textbf{Le projet peut échouer économiquement.} Dans le scénario prudent, les gains ne couvrent pas l'exploitation.
+  \item \textbf{Le gain de temps seul ne suffit pas.} Dans le scénario central, il paie l'exploitation, mais pas l'investissement.
+  \item \textbf{Le seuil est mesurable.} À réemploi du temps égal au scénario central, la baisse des erreurs coûteuses doit atteindre \VSeuilVan~\% pour que la VAN à trois ans soit nulle.
+\end{enumerate}
+Ce seuil devient un critère du pilote. Si la baisse constatée reste inférieure, la généralisation n'est pas justifiée sur le plan économique.
+
+\section{Indicateurs avant et après}
+Les valeurs \og après \fg{} sont des \textbf{cibles}. Aucune n'est un résultat obtenu.
+Le tableau~\ref{tab:kpi} met en regard la situation actuelle et la cible.
+
+{\small
+\begin{xltabular}{\textwidth}{|L|P{3.6cm}|P{3.6cm}|P{3.0cm}|}
+\caption{Indicateurs avant et après digitalisation}\label{tab:kpi}\\
+\hline\entete \textbf{Indicateur} & \textbf{Avant (estimé)} & \textbf{Cible après pilote} & \textbf{Source de mesure}\\\hline\endfirsthead
+\hline\entete \textbf{Indicateur} & \textbf{Avant (estimé)} & \textbf{Cible après pilote} & \textbf{Source de mesure}\\\hline\endhead
+Appels passés au premier niveau & 0~\% & 100~\% & Table des appels\\\hline
+Appels audités sur le contenu & \VCouvManuelle~\% & \VCouvIA~\% & Table des audits\\\hline
+Audits de contenu par agent et par mois & \VEcoutesAgentMois & \VAuditsAgentMois & Table des audits\\\hline
+Marge d'erreur par agent (tirage aléatoire) & $\pm$\VMargeAgent~points & $\pm$\VMargeAgentIA~points & Calcul\\\hline
+Temps de contrôle par manager & 1~h~30 par jour & 1~h par jour & Enquête, agrégats\\\hline
+Durée d'un contrôle & 5~min & 2~min~30 & Échantillon chronométré\\\hline
+Décisions tracées & Non suivi & 100~\% & Historique des revues\\\hline
+Délai entre appel et contrôle & Non suivi & J+1 pour 90~\% & Horodatages\\\hline
+Précision des écarts signalés & Sans objet & $\geq$ 85~\% & Jeu de référence\\\hline
+Accord entre évaluateurs ($\kappa$) & Non suivi & $\geq$ 0,70 & Double annotation\\\hline
+Baisse des erreurs coûteuses & Référence à établir & $\geq$ \VSeuilVan~\% & Pilote et groupe témoin\\\hline
+\end{xltabular}}
+
+La marge par agent suppose un tirage aléatoire simple. L'échantillon par risque surreprésente certains agents : tout taux publié devra donc être redressé par l'inverse de la probabilité de sélection \cite{horvitz1952sampling}.
+
+\section{Séparation des rôles}
+\label{sec:roles}
+Le manager décide sur le métier, l'administrateur exploite la technique. Cette séparation limite aussi les conflits d'intérêts : la personne évaluée sur ses résultats ne règle pas les seuils qui les produisent.
+Le tableau~\ref{tab:roles} détaille les droits de chaque rôle.
+
+{\small
+\begin{xltabular}{\textwidth}{|L|c|c|}
+\caption{Vue métier du Manager et vue technique de l'Administrateur (prototype)}\label{tab:roles}\\
+\hline\entete \textbf{Fonction} & \textbf{Manager} & \textbf{Administrateur}\\\hline\endfirsthead
+\hline\entete \textbf{Fonction} & \textbf{Manager} & \textbf{Administrateur}\\\hline\endhead
+Vue d'ensemble, appels, agents & Selon périmètre & \oui\\\hline
+Écouter, lire la transcription et la preuve & Selon périmètre & \oui\\\hline
+Approuver ou corriger une qualification & \oui & \oui\\\hline
+Importer et traiter des lots & \non & \oui\\\hline
+Relancer un audit, corriger les rôles des voix & \non & \oui\\\hline
+Taxonomie, calibration, moteurs d'IA & \non & \oui\\\hline
+Quotas, consommation, performance & \non & \oui\\\hline
+Comptes et périmètres & \non & \oui\\\hline
+Journal d'usage des managers & \non & \oui\\\hline
+Supprimer un appel & \non & \oui\\\hline
+\end{xltabular}}
+
+Le filtrage est appliqué par l'API, et pas seulement par l'affichage. Deux corrections sont prévues. Le réglage par défaut du prototype laisse un manager sans affectation voir tous les agents : la cible impose un périmètre explicite. Par ailleurs, l'administrateur cumule beaucoup de pouvoirs, dont celui de corriger une qualification. La cible lui retire cette décision métier, sauf délégation tracée.
+
+\section{Conduite du changement}
+L'utilité perçue et la facilité d'usage déterminent l'adoption \cite{davis1989tam}. Le plan suit les cinq étapes du modèle ADKAR \cite{hiatt2006adkar}.
+Le tableau~\ref{tab:adkar} associe à chaque étape une action et un signe de réussite.
+
+\begin{table}[htb]\small
+\caption{Plan de conduite du changement}\label{tab:adkar}
+\begin{tabularx}{\textwidth}{|P{2.6cm}|L|L|P{2.4cm}|}
+\hline
+\entete \textbf{Étape} & \textbf{Action} & \textbf{Signe de réussite} & \textbf{Moment}\\\hline
+Conscience & Présenter les limites du picking, chiffres à l'appui & Diagnostic partagé & Semaines 1--2\\\hline
+Désir & Associer managers et agents à la taxonomie, écrire les usages interdits & Charte validée & Semaines 3--6\\\hline
+Connaissance & Former 4~heures par manager sur des cas réels anonymisés & 90~\% formés & Semaines 9--11\\\hline
+Capacité & Désigner des référents, double contrôle pendant le pilote & Désaccords traités sous 5~jours & Pilote\\\hline
+Renforcement & Publier la qualité de l'IA, réviser la taxonomie chaque trimestre & Taux de contestation suivi & Après pilote\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Risques métier}
+Les risques du tableau~\ref{tab:risques} concernent le service. Les risques de réalisation sont traités dans chaque sprint.
+
+\begin{table}[htb]\small
+\caption{Principaux risques métier (P : probabilité, I : impact, de 1 à 3)}\label{tab:risques}
+\begin{tabularx}{\textwidth}{|L|c|c|L|}
+\hline
+\entete \textbf{Risque} & \textbf{P} & \textbf{I} & \textbf{Réponse}\\\hline
+Alertes trop nombreuses pour les managers & 3 & 3 & File triée par gravité, plafonnée à la capacité de revue\\\hline
+Rejet par les agents ou leurs représentants & 2 & 3 & Information préalable, droit de réponse, aucune sanction automatique\\\hline
+Approbation mécanique des propositions de l'IA & 2 & 3 & Revue à l'aveugle d'une part des appels\\\hline
+Gains de temps non réemployés & 2 & 2 & Objectif de coaching suivi\\\hline
+Dépendance à une seule personne & 3 & 2 & Documentation, tests, binôme de maintenance\\\hline
+Avis juridique défavorable & 2 & 3 & Analyse d'impact avant le pilote, option sans IA externe\\\hline
+\end{tabularx}
+\end{table}
+
+Le premier risque est concret. Dans le pilote, 360~appels sur 611 (58,9~\%) ont reçu un statut d'écart ou de doute\M. Au même rythme, \num{5000}~audits produiraient près de \num{2950}~dossiers par jour, pour une capacité de \VRevuesJour. La priorisation de la file est donc une fonction centrale du produit.
+
+\FloatBarrier
+\section*{Conclusion}
+Le projet est rentable sous conditions, et ces conditions sont mesurables. La baisse des erreurs coûteuses est la variable décisive, avant le temps gagné. Le chapitre~\ref{ch:gouvernance} définit les garanties sans lesquelles cette valeur ne serait pas acceptable.

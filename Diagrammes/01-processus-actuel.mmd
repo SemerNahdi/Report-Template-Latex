@@ -1,0 +1,13 @@
+flowchart TB
+    subgraph L1["Production de l'appel"]
+        direction LR
+        A([Appel terminé]) --> B[L'agent saisit<br/>une qualification] --> C[(Enregistrements<br/>et fichier d'appels)]
+    end
+    subgraph L2["Contrôle par le manager"]
+        direction LR
+        D[Choix de<br/>quelques appels] --> E[Recherche manuelle<br/>de l'enregistrement] --> F[Écoute<br/>intégrale] --> G{Qualification<br/>exacte ?}
+    end
+    L1 -->|moins de 1 % des appels| L2
+    L1 -.->|plus de 99 % des appels| K([Jamais vérifiés])
+    L2 -->|exacte| H[Aucune trace<br/>systématique]
+    L2 -->|inexacte| I[Note ou remarque orale,<br/>puis coaching ponctuel]

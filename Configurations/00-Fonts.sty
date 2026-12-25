@@ -1,0 +1,25 @@
+\ProvidesPackage{Configurations/00-Fonts}
+
+% PACKAGES FOR LANGUAGE AND FONT
+\RequirePackage[english,main=french]{babel} % Document en français, résumé anglais
+\RequirePackage{iftex}
+\ifPDFTeX
+    \RequirePackage[T1]{fontenc}
+    \RequirePackage[utf8]{inputenc}
+    \RequirePackage[defaultsans]{lato}
+    \RequirePackage{newpxtext}
+\else
+    \RequirePackage{fontspec}
+    % Par nom de fichier : fonctionne sans installer les polices dans le système
+    \setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,LetterSpace=0.7]
+    \setsansfont{Lato}[Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\fi
+\linespread{1.2}
+\RequirePackage{newpxmath}
+\RequirePackage[11pt]{moresize} % Big fonts
+\RequirePackage{microtype} % Better character protrusion and font expansion for premium look
+
+% New font size for chapter numbers
+\newcommand\numfontsize{\@setfontsize\Huge{200}{60}}
+
+\newcommand{\latofont}{\sffamily}

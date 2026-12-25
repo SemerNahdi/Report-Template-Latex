@@ -1,0 +1,19 @@
+\ProvidesPackage{Configurations/09-Code}
+
+\RequirePackage{algorithm}
+\RequirePackage{algorithmic}
+
+% For correctly numbering algorithms
+\numberwithin{algorithm}{chapter}
+
+% Pseudo-code algorithm descriptions.
+\@ifundefined{algsubstate}{
+  \newcounter{algsubstate}
+  \renewcommand{\thealgsubstate}{\alph{algsubstate}}
+  \newenvironment{algsubstates}
+    {\setcounter{algsubstate}{0}%
+     \renewcommand{\STATE}{%
+       \stepcounter{algsubstate}%
+       \Statex {\small\thealgsubstate:}\space}}
+    {}
+}{}

@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    participant O as Ordonnanceur
+    participant T as Parole
+    participant R as Règles
+    participant Q as Quotas
+    participant L as Modèle
+    participant B as SQLite
+    O->>T: appel exploitable
+    T->>T: mots, voix, ancrage « local. »
+    T->>B: transcription et rôles
+    O->>R: transcription + tag agent
+    alt règle décisive
+        R->>B: audit par règle, sans quota
+    else indécis et retenu par l'échantillon
+        O->>Q: réserver jetons et requête
+        alt quota disponible
+            Q-->>O: créneau accordé
+            O->>L: texte masqué, sans le tag
+            L-->>O: code, confiance, preuve (JSON)
+            O->>Q: solder le coût réel
+            O->>O: comparer au tag par code
+            O->>B: MATCH, MISMATCH ou REVIEW
+        else quota épuisé
+            Q-->>O: délai avant réouverture
+            O->>B: appel reporté, rien n'est perdu
+        end
+    end

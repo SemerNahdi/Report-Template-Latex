@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph SI["Périmètre interne"]
+        direction TB
+        subgraph A1["Accès"]
+            direction LR
+            U([Manager,<br/>Administrateur]) --> WEB[Next.js 16<br/>TypeScript] -->|jeton| API[API FastAPI<br/>rôles, périmètres]
+        end
+        subgraph A2["Traitement"]
+            direction LR
+            W[Ordonnanceur<br/>créneaux, quotas] --> PAR[Chaîne parole<br/>ffmpeg, VAD,<br/>faster-whisper,<br/>SpeechBrain] --> RG[Règles<br/>taxonomy.yaml] -->|indécis| MASK[Masquage<br/>des données]
+        end
+        subgraph A3["Stockage"]
+            direction LR
+            DB[(SQLite<br/>mode WAL)] ~~~ FS[(Audio et<br/>transcriptions)]
+        end
+        A1 -->|lance et consulte| A2
+        A2 -->|résultats, fichiers| A3
+    end
+    SI -->|texte masqué uniquement| LLM([Modèles de langage externes, sous contrat])

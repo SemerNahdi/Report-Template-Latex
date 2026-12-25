@@ -1,0 +1,122 @@
+\chapter{Gouvernance, conformité et éthique}
+\label{ch:gouvernance}
+
+\section*{Introduction}
+Ce chapitre fixe le cadre juridique et éthique du service : finalité, conservation, preuve et limites du suivi des personnes. Il s'agit d'une analyse de conception. Elle ne remplace pas l'avis d'un juriste ou du délégué à la protection des données, requis avant tout traitement à grande échelle.
+
+\section{Cadre applicable}
+Les appels visent des prospects français et le mastère est tunisien. Le droit applicable dépend du lieu d'établissement de l'entreprise et des sous-traitants, à confirmer : \acompleter{localisation des entités et des serveurs}.
+Le tableau~\ref{tab:droit} liste les textes à examiner.
+
+\begin{table}[htb]\small
+\caption{Textes à examiner et conséquences pour CallGuard}\label{tab:droit}
+\begin{tabularx}{\textwidth}{|P{3.7cm}|L|P{5.2cm}|}
+\hline
+\entete \textbf{Texte} & \textbf{Portée} & \textbf{Conséquence}\\\hline
+RGPD \cite{rgpd} & Finalité, minimisation, durée limitée, droits, sécurité (art. 5, 12 à 22, 32) & Registre, information, purge, contrôle d'accès\\\hline
+RGPD, art. 22 & Décision fondée exclusivement sur un traitement automatisé & Aucune mesure sur un agent sans décision humaine réelle\\\hline
+RGPD, art. 28 et 44 à 49 & Sous-traitance et transferts hors Union & Contrats et garanties avec les fournisseurs de modèles\\\hline
+RGPD, art. 35 & Analyse d'impact pour les traitements à risque élevé & À réaliser avant le pilote\\\hline
+Loi organique tunisienne 2004-63 \cite{loi2004} & Formalités auprès de l'INPDP, autorisation pour transférer des données à l'étranger & Dossier INPDP si des données sont traitées en Tunisie\\\hline
+Règlement européen sur l'IA \cite{aiact,omnibus2026} & L'annexe III vise les systèmes de suivi et d'évaluation des travailleurs. Obligations applicables au 2~décembre~2027 & Se préparer au régime à haut risque : gestion des risques, journalisation, supervision humaine\\\hline
+Démarchage téléphonique (France) \cite{cnilprospection} & Consentement préalable des consommateurs depuis le 11~août~2026 & Prospection entre professionnels hors de cette règle, mais soumise au RGPD ; particuliers joints par erreur à écarter\\\hline
+\end{tabularx}
+\end{table}
+
+L'usage de CallGuard pour évaluer des agents relève probablement de la catégorie à haut risque du règlement sur l'IA. Le projet retient cette hypothèse exigeante. L'inférence des émotions sur le lieu de travail, que ce règlement interdit en principe, est exclue du périmètre.
+
+\section{Finalités et usages interdits}
+La finalité est unique : \textbf{vérifier la conformité des qualifications et aider à la formation}. La charte du projet exclut :
+\begin{itemize}
+  \item le classement public des agents ;
+  \item la notation des émotions, de l'accent ou de la personnalité ;
+  \item l'usage des enregistrements pour entraîner un modèle externe ;
+  \item toute sanction fondée sur une alerte non confirmée par un humain ;
+  \item la réutilisation du journal d'usage pour évaluer la productivité des managers.
+\end{itemize}
+L'agent peut consulter les éléments qui le concernent et contester une correction. Le prototype n'offre pas encore ce droit de réponse, prévu au sprint~3.
+
+\section{Durées de conservation}
+La CNIL indique une durée maximale de six mois pour les enregistrements et d'un an pour les documents d'analyse \cite{cnilecoute}. Elle a publié en 2026 un référentiel de durées pour les ressources humaines \cite{cnilrh}. La politique proposée reste en deçà de ces repères lorsque c'est possible.
+Le tableau~\ref{tab:retention} fixe une durée maximale par type de donnée.
+
+\begin{table}[htb]\small
+\caption{Politique de conservation proposée}\label{tab:retention}
+\begin{tabularx}{\textwidth}{|L|P{3.2cm}|L|P{2.5cm}|}
+\hline
+\entete \textbf{Donnée} & \textbf{Durée maximale} & \textbf{Justification} & \textbf{Prototype}\\\hline
+Audio non retenu pour l'audit & 7~jours & Aucun usage après le tri & À réaliser\\\hline
+Audio audité & 6~mois & Preuve et contestation & À réaliser\\\hline
+Transcription, audit et revue & 12~mois & Document d'analyse & À réaliser\\\hline
+Statistiques sans agent ni client identifiable & Illimitée & Pilotage du service & À réaliser\\\hline
+Journal d'usage des managers & 90~jours & Sécurité et preuve d'accès & Réalisé, réglable\\\hline
+Empreintes vocales & Suspendues avant avis & Risque biométrique & À désactiver\\\hline
+\end{tabularx}
+\end{table}
+
+À ce jour, seul le journal d'usage est purgé automatiquement. Supprimer un appel déplace son enregistrement dans un dossier masqué \texttt{.deleted/} au lieu de l'effacer. Ce choix protège d'une erreur de manipulation, mais ne satisfait pas une demande d'effacement. La purge physique et tracée est donc une condition du pilote.
+
+\section{Un point critique : les empreintes vocales}
+Pour reconnaître l'agent, le prototype conserve une empreinte vocale par appel, rattachée à l'identifiant de l'agent. L'empreinte de la voix du client peut aussi être enregistrée. Dès lors qu'une donnée biométrique sert à identifier une personne de façon unique, elle relève des catégories particulières de l'article~9 du RGPD. En matière de contrôle d'accès, la CNIL encadre strictement la biométrie au travail et exige une analyse d'impact \cite{cnilbio}.
+
+Le traitement de CallGuard diffère d'un contrôle d'accès, et sa qualification juridique doit être tranchée. En attendant, la cible \textbf{désactive le stockage des empreintes} et s'appuie sur des indices non biométriques : mot-repère, présentation de l'agent, ordre de parole. Le coût en qualité est inconnu et sera mesuré : l'empreinte est aujourd'hui l'indice dominant pour 308~appels sur 611\M.
+
+\section{Auditabilité}
+Chaque audit conserve le code proposé, la confiance, le passage de preuve, le modèle et la version de la consigne. Chaque décision humaine ajoute une ligne à la table \texttt{reviews}, que des déclencheurs SQL protègent contre la modification et la suppression. Un nouvel audit divergent ne remplace jamais la décision : l'appel passe à l'état \og à revoir \fg.
+
+Cette immutabilité a \textbf{deux limites} qu'il faut énoncer :
+\begin{enumerate}
+  \item supprimer un appel supprime aussi son historique, car la protection cesse quand l'appel n'existe plus ;
+  \item une personne ayant accès au fichier de la base peut retirer les déclencheurs.
+\end{enumerate}
+Le sprint~3 ajoute donc un journal des suppressions sans donnée personnelle et un chaînage par empreinte, où chaque ligne contient l'empreinte de la précédente. Le chaînage n'empêche pas une altération, mais la rend détectable si l'empreinte finale est régulièrement copiée hors du système.
+
+\section{Limites éthiques du suivi des managers}
+\label{sec:suivi-managers}
+Le prototype enregistre l'activité des managers : ouverture et fin de session, temps actif estimé par un signal toutes les 60~secondes, pages vues, appels ouverts, écoutes, déplacements dans l'audio, filtres et décisions. Ces traces servent à prouver qui a accédé à un enregistrement et si une décision a été précédée d'une écoute. Elles peuvent aussi devenir un outil de surveillance.
+Le tableau~\ref{tab:suivi} sépare l'usage légitime de chaque trace de l'usage interdit.
+
+\begin{table}[htb]\small
+\caption{Ce que le suivi permet et ce qu'il doit s'interdire}\label{tab:suivi}
+\begin{tabularx}{\textwidth}{|L|L|L|}
+\hline
+\entete \textbf{Trace} & \textbf{Usage légitime} & \textbf{Usage interdit}\\\hline
+Connexion et déconnexion & Sécurité du compte & Contrôle des horaires de travail\\\hline
+Appel ouvert ou écouté & Preuve d'accès à une donnée personnelle & Quota individuel d'écoutes\\\hline
+Temps actif & Dimensionnement, sous forme agrégée & Mesure de productivité\\\hline
+Décision de revue & Traçabilité, accord entre évaluateurs & Classement des managers\\\hline
+Déplacements dans l'audio, filtres & Amélioration de l'interface, agrégée & Reconstitution du comportement\\\hline
+\end{tabularx}
+\end{table}
+
+Un clic mesure une interaction, pas un travail. Un manager qui lit attentivement une transcription produit peu d'événements. La cible applique quatre règles :
+\begin{itemize}
+  \item \textbf{minimiser} : supprimer du suivi nominatif les déplacements audio et les filtres ;
+  \item \textbf{cloisonner} : réserver le détail nominatif à une enquête motivée, elle-même tracée ;
+  \item \textbf{informer} : afficher au manager ce qui est enregistré, pourquoi et combien de temps ;
+  \item \textbf{équilibrer} : journaliser aussi les consultations faites par les administrateurs, qui échappent aujourd'hui au suivi.
+\end{itemize}
+
+\section{Équité entre agents}
+Un moteur de transcription peut mal comprendre certains accents ou certaines lignes de mauvaise qualité. L'erreur pèserait alors toujours sur les mêmes agents. Le taux d'erreur de l'audit sera comparé entre équipes et entre qualités de ligne. Aucune caractéristique personnelle ne sera déduite de la voix.
+
+\section{Instances}
+Le tableau~\ref{tab:raci} attribue un seul décideur à chaque sujet sensible.
+
+\begin{table}[htb]\small
+\caption{Responsabilités (R : réalise, A : décide, C : consulté, I : informé)}\label{tab:raci}
+\begin{tabularx}{\textwidth}{|L|c|c|c|c|c|}
+\hline
+\entete \textbf{Activité} & \textbf{Direction} & \textbf{Manager} & \textbf{Admin.} & \textbf{Référent données} & \textbf{Agents}\\\hline
+Modifier la taxonomie & A & R & R & I & C\\\hline
+Décider d'une qualification & I & A, R & I & -- & C\\\hline
+Fixer les durées de conservation & A & C & R & C & I\\\hline
+Changer de fournisseur d'IA & A & I & R & C & I\\\hline
+Consulter le journal nominatif & I & I & R & A & I\\\hline
+Autoriser le déploiement & A & C & C & C & I\\\hline
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\section*{Conclusion}
+Plusieurs garanties existent déjà, comme l'historique en ajout seul. D'autres restent à construire, dont la purge, le droit de réponse et l'arrêt du stockage des empreintes vocales. Elles deviennent des récits du backlog. Le chapitre~\ref{ch:processus} montre où elles s'insèrent dans le processus.

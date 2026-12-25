@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor M as Manager
+    participant N as Next.js
+    participant A as API FastAPI
+    participant B as SQLite
+    participant J as Journal d'usage
+    M->>N: ouvrir un appel signalé
+    N->>A: GET /calls/id
+    A->>B: agent dans son périmètre ?
+    alt hors périmètre
+        A-->>N: 404, comme inexistant
+    else autorisé
+        A-->>N: audit, preuve, transcription
+        M->>N: écouter le passage
+        N->>A: GET audio (Range)
+        A-->>N: 206, extrait demandé
+        M->>N: corriger avec une note
+        N->>A: PATCH /calls/id/review
+        A->>B: recalcul du statut
+        A->>B: INSERT reviews (ajout seul)
+        A->>J: décision consignée côté serveur
+        A-->>N: nouvel état affiché
+    end

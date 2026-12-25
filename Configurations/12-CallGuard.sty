@@ -1,0 +1,82 @@
+\ProvidesPackage{Configurations/12-CallGuard}
+% Adaptations du modèle pour ce rapport (chargé après la classe, qui reste inchangée).
+\RequirePackage{array,float,enumitem,xltabular,verbatim,pifont}
+\RequirePackage{placeins}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\sisetup{locale=FR,group-minimum-digits=4,group-separator={\,}}
+
+% --- Page : marges égales, aucune page blanche entre les chapitres
+\geometry{a4paper,includehead,headheight=0.6cm,left=2.5cm,right=2.5cm,top=2.2cm,bottom=2.2cm}
+\renewcommand\cleardoublepage{\clearpage}
+\renewcommand\BackgroundPic{}
+\titlespacing*{\chapter}{0pt}{0pt}{44pt}
+\setlength{\headheight}{17pt}
+\setlength{\emergencystretch}{3em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\clubpenalty=10000 \widowpenalty=10000
+
+% --- Listes : vraies puces, alignement et espacement uniques
+\frenchsetup{StandardLists=true}
+\setlist{topsep=3pt,itemsep=3pt,parsep=0pt,partopsep=0pt}
+\setlist[itemize]{label=\textbullet,leftmargin=2.2em,labelsep=0.6em}
+\setlist[enumerate]{label=\arabic*.,leftmargin=2.2em,labelsep=0.6em}
+
+% --- Couleurs : une teinte par sprint, un en-tête neutre ailleurs
+\definecolor{neutre}{HTML}{E6EBF2}
+\definecolor{sprint1}{HTML}{EFF4FF}
+\definecolor{sprint2}{HTML}{D0E0FA}
+\definecolor{sprint3}{HTML}{AAC7F0}
+\colorlet{entete}{neutre}
+\definecolor{serieA}{HTML}{257DE0}
+\definecolor{serieB}{HTML}{F47230}
+\definecolor{serieC}{HTML}{00B894}
+
+% --- Tableaux : pleine largeur, quadrillés, centrés verticalement, légende à gauche
+\renewcommand{\arraystretch}{1.33}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}m{#1}}
+\captionsetup[table]{justification=raggedright,singlelinecheck=false,skip=5pt}
+\captionsetup[figure]{skip=6pt}
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\setlength{\intextsep}{7pt}
+\newcommand{\entete}{\rowcolor{entete}}
+\newcommand{\oui}{\textcolor{green!55!black}{\ding{51}}}
+\newcommand{\non}{\textcolor{red!75!black}{\ding{55}}}
+
+% --- Encadrés
+\newtcolorbox{objectif}[1]{colback=entete,colframe=bluepoli!70,boxrule=0.6pt,arc=3mm,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=8pt,after skip=10pt,before upper={\textbf{Objectif du sprint #1 :}~}}
+\newtcolorbox{question}{colback=gray!5,colframe=gray,boxrule=0.8pt,arc=2.5mm,
+  left=9pt,right=9pt,top=7pt,bottom=7pt,before skip=10pt,after skip=10pt,before upper={\textbf{Question centrale}\par\smallskip}}
+\newtcolorbox{termine}{blanker,borderline west={1.6pt}{0pt}{gray!60},left=9pt,before skip=8pt,after skip=10pt}
+
+% --- Origine des chiffres
+\newcommand{\D}{\textsuperscript{[D]}}
+\newcommand{\M}{\textsuperscript{[M]}}
+\newcommand{\Hy}{\textsuperscript{[H]}}
+
+% \diagramme[largeur]{fichier}{légende}{étiquette} : au plus près de l'appel ;
+% si la place manque, le texte suivant remplit la page au lieu de laisser un blanc.
+\newcommand{\diagramme}[4][\textwidth]{%
+  \edef\debutfig{\noexpand\begin{figure}[\placefig]}\debutfig\centering
+    \includegraphics[width=#1,height=0.74\textheight,keepaspectratio]{diagrammes/#2.pdf}
+    \caption{#3}\label{#4}
+  \end{figure}}
+\renewcommand{\topfraction}{0.86}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.7}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+% Même interligne dans tous les tableaux, flottants ou répartis sur plusieurs pages
+\AtBeginEnvironment{xltabular}{\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\setstretch{1}}
+% \needspace évite un titre isolé en bas de page
+\RequirePackage{needspace}
+% Placement des diagrammes : libre par défaut, strict dans les chapitres de sprint
+\newcommand{\placefig}{htb}

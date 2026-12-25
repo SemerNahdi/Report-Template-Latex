@@ -1,0 +1,141 @@
+\chapter{Sprint 3 : décision et gouvernance}
+\label{ch:s3}
+\renewcommand{\placefig}{H}
+\colorlet{entete}{sprint3}
+
+\section*{Introduction}
+Le sprint~3 remet la décision au manager et prépare le choix de la direction. Il réalise l'épopée E5 et achève, pour le périmètre du projet, les épopées E6 et E7.
+
+\section{Planification du sprint}
+Le sprint occupe les semaines 9 à 12 et représente 41~points.
+
+\begin{objectif}{3}
+À la fin du sprint, un manager traite sa file de bout en bout, chaque décision est prouvable, et la direction dispose des mesures nécessaires pour autoriser ou refuser un pilote.
+\end{objectif}
+
+Le tableau~\ref{tab:s3-ca} précise les conditions d'acceptation de chaque récit du Product Backlog.
+
+{\small
+\begin{xltabular}{\textwidth}{|c|L|c|}
+\caption{Backlog et critères d'acceptation du sprint 3}\label{tab:s3-ca}\\
+\hline\entete \textbf{Récit} & \textbf{Critères d'acceptation} & \textbf{Points}\\\hline\endfirsthead
+\hline\entete \textbf{Récit} & \textbf{Critères d'acceptation} & \textbf{Points}\\\hline\endhead
+\cellcolor{sprint3}E5-1 & Durée médiane d'une revue de 2~min~30 au plus sur 100~dossiers. Une correction exige un code de la taxonomie. Un nouvel audit n'écrase jamais la décision. & 5\\\hline
+\cellcolor{sprint3}E5-2 & Toute tentative de modification ou de suppression directe d'une décision échoue. Une altération du fichier est détectée par le chaînage. La suppression d'un appel laisse une trace sans donnée personnelle. & 5\\\hline
+\cellcolor{sprint3}E5-3 & Le bouton \og écouter le passage \fg{} démarre en moins de 500~ms sur le réseau interne. Le curseur suit l'audio image par image et une seule recherche part au relâchement. & 3\\\hline
+\cellcolor{sprint3}E5-4 & La file est triée par gravité puis par confiance et ne dépasse pas la capacité quotidienne. 10~\% des dossiers sont présentés sans la réponse de l'IA. & 5\\\hline
+\cellcolor{sprint3}E5-5 & L'agent voit les corrections qui le concernent et peut répondre. Le manager traite la réponse sous 5~jours ouvrés. & 5\\\hline
+\cellcolor{sprint3}E6-2 & Tout taux par agent affiche son nombre d'audits et son intervalle. Sous 30~audits, aucun taux n'est affiché. & 5\\\hline
+\cellcolor{sprint3}E6-3 & Une alerte apparaît si le journal SQLite dépasse 64~Mo, si un quota atteint 80~\% ou si la file dépasse 24~heures. & 3\\\hline
+\cellcolor{sprint3}E7-3 & La purge supprime physiquement les données expirées et consigne leur nombre. Une restauration de sauvegarde ne réintroduit pas de données purgées. & 5\\\hline
+\cellcolor{sprint3}E7-4 & Rapport de qualité, essai de charge et avis du référent données remis cinq jours avant la décision. & 5\\\hline
+\multicolumn{2}{|r|}{\textbf{Total}} & \textbf{41}\\\hline
+\end{xltabular}}
+
+\needspace{8\baselineskip}
+\section{Analyse des besoins}
+\subsection{Acteurs}
+\begin{itemize}
+  \item \textbf{Référent données} : règle les durées de conservation et contrôle les accès ;
+  \item \textbf{Administrateur} : gère les comptes et les périmètres, relance un audit si besoin ;
+  \item \textbf{Manager} : consulte ses agents, écoute la preuve, puis approuve ou corrige la qualification.
+\end{itemize}
+
+\subsection{Diagramme de cas d'utilisation}
+La figure~\ref{fig:s3-uc} présente les interactions du sprint. 
+
+\diagramme[0.76\textwidth]{s3-cas-utilisation}{Sprint 3 : diagramme de cas d'utilisation}{fig:s3-uc}
+
+\subsection{Description textuelle : réviser un appel signalé}
+
+Le tableau~\ref{tab:s3-uc} décrit le cas principal du sprint.
+
+\begin{table}[H]\small
+\caption{Description textuelle : \og Réviser un appel signalé \fg}\label{tab:s3-uc}
+\begin{tabularx}{\textwidth}{|P{3.2cm}|L|}
+\hline
+\multicolumn{2}{|c|}{\cellcolor{entete}\textbf{Cas d'utilisation : réviser un appel signalé}}\\\hline
+\textbf{Objectif} & Permettre au manager de trancher un écart à partir du passage de preuve.\\\hline
+\textbf{Acteurs} & Manager\\\hline
+\textbf{Pré-condition} & L'appel est audité et son agent appartient au périmètre du manager.\\\hline
+\textbf{Post-condition} & La décision devient la valeur officielle et s'ajoute à l'historique.\\\hline
+\textbf{Scénario principal} & \textbf{1.} Le manager ouvre le premier dossier de sa file.\newline \textbf{2.} Il lit la proposition et sa preuve.\newline \textbf{3.} Il écoute le passage concerné.\newline \textbf{4.} Il approuve ou corrige la qualification.\newline \textbf{5.} Le serveur consigne la décision, son auteur et sa date.\\\hline
+\textbf{Scénarios alternatifs} & \textbf{[A1]} Appel hors périmètre : réponse 404.\newline \textbf{[A2]} Dossier à l'aveugle : la proposition de l'IA reste masquée jusqu'à la décision.\\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Diagramme de séquence}
+La figure~\ref{fig:s3-sq} détaille les échanges entre les composants. La décision est consignée par le serveur, et non par le navigateur. Le journal ne peut donc ni l'oublier ni enregistrer une décision fictive.
+
+\diagramme[0.82\textwidth]{s3-sequence}{Sprint 3 : revue d'un appel par un manager}{fig:s3-sq}
+
+\section{Conception}
+La figure~\ref{fig:s3-cl} présente les classes principales. \texttt{Audit} garde côte à côte la réponse de l'IA (\texttt{ai\_outcome}) et la valeur officielle (\texttt{real\_outcome}). Les classes marquées \og à réaliser \fg{} n'existent pas dans le prototype.
+
+\diagramme[1\textwidth]{s3-classes}{Sprint 3 : diagramme de classes}{fig:s3-cl}
+
+\needspace{9\baselineskip}
+\section{Livrables}
+\begin{itemize}
+  \item Dossier de décision et support de formation ;
+  \item Historique chaîné, droit de réponse et purge tracée ;
+  \item Checkpoints planifiés, supervision et restauration testée ;
+  \item Vues Manager et Administrateur, file priorisée et lecteur audio.
+\end{itemize}
+
+\section{Risques et critères de sortie}
+
+Le tableau~\ref{tab:s3-r} associe une réponse à chaque risque du sprint.
+
+\begin{table}[H]\small
+\caption{Risques du sprint 3}\label{tab:s3-r}
+\begin{tabularx}{\textwidth}{|L|L|}
+\hline
+\entete \textbf{Risque} & \textbf{Réponse}\\\hline
+Approbation automatique des propositions & Dossiers à l'aveugle, suivi du taux d'approbation\\\hline
+Verrous SQLite sous charge & Essai avec 50~sessions et écritures continues\\\hline
+Suivi des managers mal vécu & Écran d'information et réduction des traces avant l'ouverture\\\hline
+Pression pour déployer malgré un seuil manqué & Seuils signés au début du sprint, décision motivée par écrit\\\hline
+\end{tabularx}
+\end{table}
+
+\begin{termine}
+\textbf{Critères de sortie.} Le sprint est terminé lorsque :
+\begin{itemize}
+  \item la définition commune (section~\ref{sec:dod}) est satisfaite ;
+  \item l'API répond en moins de 500~ms au 95\ieme~centile pendant cet essai ;
+  \item l'essai de charge simule une journée complète de métadonnées, \num{5000}~audits et 50~managers simultanés.
+\end{itemize}
+\end{termine}
+
+\section{Décision de déploiement}
+\label{sec:decision}
+Le tableau~\ref{tab:gonogo} fixe les seuils avant le début du sprint, afin que le résultat ne puisse pas les influencer.
+
+\begin{table}[H]\small
+\caption{Seuils de la décision en semaine 12}\label{tab:gonogo}
+\begin{tabularx}{\textwidth}{|L|P{3.4cm}|P{3.6cm}|}
+\hline
+\entete \textbf{Critère} & \textbf{Pilote autorisé} & \textbf{Arrêt ou reprise}\\\hline
+Précision des écarts signalés & $\geq$ 85~\% & $<$ 75~\%\\\hline
+Rappel des écarts coûteux & $\geq$ 70~\% & $<$ 50~\%\\\hline
+Accord entre annotateurs ($\kappa$) & $\geq$ 0,70 & $<$ 0,60\\\hline
+Écart de précision entre équipes & $\leq$ 5~points & $>$ 10~points\\\hline
+Capacité & \num{5000}~audits par jour & $<$ \num{3000}\\\hline
+Conformité & Avis favorable, purge prouvée & Avis défavorable\\\hline
+\end{tabularx}
+\end{table}
+Entre les deux colonnes, le pilote est reporté et un plan de correction est exigé. Le critère de conformité est éliminatoire.
+
+\section{Après le projet}
+\begin{enumerate}
+  \item \textbf{Pilote}, 8~semaines : 5~managers et environ 85~agents, avec un groupe témoin comparable.
+  \item \textbf{Extension}, 3~mois : 20~managers, raccordement à la téléphonie.
+  \item \textbf{Généralisation} : tous les managers, si le seuil économique du chapitre~\ref{ch:metier} est atteint.
+\end{enumerate}
+
+\FloatBarrier
+\section*{Conclusion}
+À l'issue du sprint~3, la direction dispose d'un produit éprouvé et de seuils fixés à l'avance pour décider d'un pilote. Le pilote et la généralisation ne font pas partie du présent travail.
+\colorlet{entete}{neutre}
+\renewcommand{\placefig}{htb}

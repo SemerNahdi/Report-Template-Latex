@@ -1,0 +1,23 @@
+stateDiagram-v2
+    direction TB
+    state "Enregistré" as E
+    state "Doublon" as D
+    state "Transcrit" as T
+    state "Reporté" as P
+    state "Audité (règle ou IA)" as A
+    state "Approuvé" as V
+    state "Corrigé" as C
+    state "À revoir" as R
+    [*] --> E
+    E --> D : même empreinte
+    E --> T : audio traité
+    E --> A : filtre acoustique
+    T --> A : règle ou modèle
+    T --> P : quota épuisé
+    P --> A : quota rétabli
+    A --> V : APPROVE
+    A --> C : CORRECT
+    V --> R : audit divergent
+    C --> R : audit divergent
+    R --> V : APPROVE
+    R --> C : CORRECT

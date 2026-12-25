@@ -1,0 +1,53 @@
+\chapter{Positionnement théorique et choix de l'existant}
+\label{ch:etat}
+
+\section*{Introduction}
+Ce chapitre réunit les travaux qui fondent la conception de CallGuard : digitalisation des services, surveillance au travail, biais de jugement et technologies de la parole. Il compare ensuite les options d'achat et de développement.
+
+\section{Digitaliser un service}
+Vial décrit la transformation digitale comme un processus où les technologies provoquent des réponses stratégiques qui modifient la création de valeur, avec des effets positifs et négatifs à gérer \cite{vial2019digital}. Cette lecture évite de réduire CallGuard à l'automatisation d'une écoute. Le projet change la nature du contrôle : le manager passe d'une recherche d'erreurs à un arbitrage de cas documentés.
+
+Deux dimensions du modèle SERVQUAL \cite{parasuraman1988servqual} éclairent le bénéficiaire interne du service : la \emph{fiabilité} (la qualification dit ce qui s'est passé) et l'\emph{assurance} (l'évaluation repose sur une preuve). La gestion des processus métier \cite{dumas2018bpm} fournit la méthode du chapitre~\ref{ch:processus} : décrire l'existant, repérer les gaspillages, concevoir la cible.
+
+\section{Contrôle qualité et surveillance}
+La littérature sur les centres d'appels souligne que la surveillance électronique agit à la fois sur la performance, le climat social et la perception de justice \cite{ball2011monitoring}. L'acceptation dépend moins de la technologie que de la finalité, de la transparence et de la possibilité de répondre. Ces trois critères structurent le chapitre~\ref{ch:gouvernance}.
+
+\section{Le jugement humain et celui de la machine}
+Un évaluateur qui connaît une première réponse tend à s'en rapprocher : c'est l'effet d'ancrage \cite{tversky1974judgment}. Des travaux récents l'observent aussi chez les modèles de langage, et les consignes demandant d'ignorer l'indice ne le corrigent pas suffisamment \cite{lou2024anchoring,huang2025anchoring}. Deux choix de conception en découlent :
+\begin{itemize}
+  \item le modèle ne reçoit \textbf{jamais} la qualification de l'agent ; la comparaison est faite ensuite par du code ;
+  \item le manager voit la qualification proposée par l'IA et risque donc l'ancrage à son tour. Une part des appels lui sera présentée \emph{à l'aveugle} pour mesurer cet effet.
+\end{itemize}
+Le second point rejoint la complaisance envers l'automatisation : un opérateur sous charge vérifie moins un système qu'il croit fiable \cite{parasuraman2010complacency}. Un taux d'approbation proche de 100~\% serait un signal d'alerte plutôt qu'un succès.
+
+\section{Technologies de la parole}
+Whisper est un modèle de reconnaissance entraîné à grande échelle sur des données faiblement supervisées \cite{radford2023whisper}. L'implémentation \texttt{faster-whisper} permet de l'exécuter sur un processeur ordinaire. La diarisation, qui attribue les paroles à chaque locuteur, repose sur des empreintes vocales : ECAPA-TDNN \cite{desplanques2020ecapa}, disponible dans SpeechBrain \cite{ravanelli2021speechbrain}, ou WeSpeaker \cite{wang2023wespeaker}. Silero~VAD détecte la présence de parole \cite{silero}.
+
+La bibliothèque pyannote.audio \cite{bredin2020pyannote} est une référence du domaine, mais elle est \textbf{explicitement exclue}. Son modèle est soumis à autorisation d'accès et à un jeton, ce qui crée une dépendance externe. L'équipe du prototype l'a aussi écartée pour sa lenteur sur processeur. Whisper fournissant déjà la position des mots, il ne reste qu'à distinguer les voix.
+
+\section{Acheter, assembler ou développer}
+Des suites commerciales d'analyse conversationnelle existent. Elles sont comparées ici par catégorie, sans évaluation de produit : une consultation de fournisseurs reste à mener avant tout engagement d'achat.
+Le tableau~\ref{tab:options} confronte les trois options.
+
+\begin{table}[htb]\small
+\caption{Comparaison qualitative des options}\label{tab:options}
+\begin{tabularx}{\textwidth}{|P{3.2cm}|L|L|L|}
+\hline
+\entete \textbf{Critère} & \textbf{Picking renforcé} & \textbf{Suite du marché} & \textbf{CallGuard}\\\hline
+Couverture & Limitée par l'effectif & Étendue & Premier niveau total, contenu ciblé\\\hline
+Adaptation à la taxonomie & Totale & Selon l'éditeur & Totale, dans un fichier versionné\\\hline
+Maîtrise des données & Interne & Dépend de l'hébergement & Parole traitée localement, texte masqué\\\hline
+Coût & Proportionnel aux heures & Licence récurrente & Développement et maintenance\\\hline
+Délai & Immédiat & Court & 12~semaines puis pilote\\\hline
+Risque principal & Ne résout pas le goulot & Dépendance à l'éditeur & Maintien des compétences\\\hline
+\end{tabularx}
+\end{table}
+
+Le développement interne se justifie par la spécificité de la taxonomie et par la maîtrise des données. Il crée une dépendance à une petite équipe, traitée comme un risque au chapitre~\ref{ch:metier}.
+
+\section{Apport du travail}
+Les composants utilisés existent déjà. L'apport réside dans leur \emph{agencement} pour un service donné : une cascade qui n'emploie l'IA qu'en dernier recours, un modèle aveugle au jugement qu'il contrôle, une décision humaine qui prime et ne s'efface pas, et un modèle économique dont les seuils d'échec sont publiés.
+
+\FloatBarrier
+\section*{Conclusion}
+La littérature conduit à trois principes : une finalité transparente, un modèle qui ignore la réponse de l'agent et un humain dont l'attention est elle-même vérifiée. Le chapitre~\ref{ch:metier} examine si un service construit sur ces principes crée assez de valeur pour justifier son coût.

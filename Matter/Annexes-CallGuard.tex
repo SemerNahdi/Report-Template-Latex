@@ -1,0 +1,71 @@
+\chapter{Hypothèses et modèle de calcul}
+\label{an:modele}
+Le script \texttt{Modele/modele\_economique.py} contient toutes les hypothèses et produit les valeurs calculées des chapitres~\ref{ch:contexte}, \ref{ch:metier} et~\ref{ch:architecture}. Il ne demande que Python. Après modification d'une hypothèse, on l'exécute puis on recompile le rapport. Les phrases d'interprétation et les valeurs d'hypothèse écrites dans le texte sont à relire à la main.
+
+Équations principales :
+\begin{align*}
+\text{Couverture} &= \frac{\text{managers}\times\text{heures}\times 60/\text{minutes par contrôle}}{\text{appels par jour}}\\
+\text{Exposition} &= \text{appels}\times\text{part conversation}\times\text{taux}\times\text{coût unitaire}\times\text{jours}\\
+\text{VAN} &= -I+\sum_{t=1}^{3}\frac{G_t-C}{(1+r)^t},\qquad G_1=0{,}5\,G,\; G_2=G_3=G
+\end{align*}
+
+{\small
+\begin{xltabular}{\textwidth}{|L|P{3.4cm}|P{4.2cm}|}
+\caption{Paramètres du modèle}\label{tab:hypotheses}\\
+\hline\entete \textbf{Paramètre} & \textbf{Valeur} & \textbf{Origine, action}\\\hline\endfirsthead
+\hline\entete \textbf{Paramètre} & \textbf{Valeur} & \textbf{Origine, action}\\\hline\endhead
+Appels par jour & \num{170000} & [D]\\\hline
+Durée moyenne d'un appel & 132,7~s & [M], à refaire sur un tirage aléatoire\\\hline
+Agents, managers & 850, 50 & [H], ressources humaines\\\hline
+Picking par manager & 1,5~h par jour & [H], chronométrer 10~managers\\\hline
+Durée d'un contrôle manuel & 5~min & [H], chronométrer 50~contrôles\\\hline
+Durée d'une revue assistée & 2,5~min & [H], essai du sprint~3\\\hline
+Coût horaire d'un manager & 18~TND & [H], paie\\\hline
+Jours ouvrés & 21 par mois, 250 par an & [H]\\\hline
+Audits de contenu & \num{5000} par jour & [H], choix de dimensionnement\\\hline
+Part des appels avec conversation & 25~\% & [H], téléphonie\\\hline
+Taux d'erreur coûteuse & 2~\% des conversations & [H], jeu de référence\\\hline
+Coût moyen d'une erreur & 2,0~TND & [H], direction commerciale\\\hline
+Montée en charge, première année & 50~\% des gains & [H]\\\hline
+Taux d'actualisation & 10~\% & [H], direction financière\\\hline
+Prix des modèles, par million de jetons & 0,10 et 0,40~USD & [H], devis\\\hline
+Taux de change & 3,1~TND pour 1~USD & [H]\\\hline
+Vitesse de la carte graphique & 40 fois le temps réel & [H], banc d'essai\\\hline
+\end{xltabular}}
+
+\chapter{Taxonomie des qualifications}
+\label{an:taxonomie}
+\begin{table}[H]\small
+\caption{Les 28 qualifications et leur valeur commerciale}
+\begin{tabularx}{\textwidth}{|c|L|}
+\hline
+\entete \textbf{Valeur} & \textbf{Qualifications}\\\hline
+3 & OK RDV\\\hline
+2 & RDV date lointaine, rappel personnel, relance\\\hline
+1 & Refus argumenté, pas intéressé, pas de budget, refus catégorique, barrage secrétaire, déjà équipé, déjà client, ne plus appeler, indisponible, faux numéro\\\hline
+1 & Hors cible et ses motifs : groupe, statut juridique, activité, arrêt définitif, budget, déjà renouvelé, âge (de un à cinq mois)\\\hline
+0 & Appel raccroché, répondeur\\\hline
+\end{tabularx}
+\end{table}
+
+Une qualification parente est compatible avec ses motifs : \og hors cible \fg{} et \og groupe \fg{} ne produisent pas d'écart. Extrait du fichier :
+\begin{small}
+\begin{verbatim}
+plausibility:
+  rules:
+    - name: rdv_court
+      tags: [OK_RDV]
+      max_duration_s: 30
+    - name: raccroche_conversation
+      tags: [APPEL_RACCROCHE]
+      min_duration_s: 60
+      min_turns: 8
+      min_each_speech_s: 10
+      decide: flag
+\end{verbatim}
+\end{small}
+
+\chapter{Diagrammes Mermaid}
+\label{an:mermaid}
+Les sources des diagrammes se trouvent dans le dossier \texttt{Diagrammes/}, au format \texttt{.mmd}. Le fichier \texttt{Diagrammes/README.md} les réunit pour une lecture directe en Markdown. Les versions PDF vectorielles insérées dans ce rapport sont dans \texttt{Figures/diagrammes/}. Exemple de source, celle de la figure~\ref{fig:s3-sq} :
+{\footnotesize\verbatiminput{Diagrammes/s3-sequence.mmd}}

@@ -1,0 +1,109 @@
+\chapter{Processus applicatif de bout en bout}
+\label{ch:processus}
+
+\section*{Introduction}
+Ce chapitre suit un appel depuis son enregistrement jusqu'à la décision du manager. Chaque étape indique ce qu'elle tranche, ce qu'elle transmet et la façon dont elle traite les échecs.
+
+\section{Vue d'ensemble}
+La figure~\ref{fig:tobe} décrit le parcours d'un appel. Le principe est constant : \textbf{chaque étape élimine ce qu'elle peut trancher au moindre coût}, et la suivante ne reçoit que le reste.
+
+\diagramme[0.84\textwidth]{02-processus-cible}{Processus cible, de l'enregistrement à la décision}{fig:tobe}
+
+\section{Étape 1 : ingestion et déduplication}
+Un fichier déposé dans le dossier surveillé est pris en compte lorsque sa taille n'a pas changé pendant 3~secondes. L'unicité est vérifiée à deux moments :
+\begin{enumerate}
+  \item \textbf{empreinte du fichier} : le SHA-256 des octets détecte une copie exacte ;
+  \item \textbf{empreinte du son} : le SHA-256 de l'audio décodé en 16~kHz mono détecte le même enregistrement placé dans un autre conteneur ou doté d'autres métadonnées.
+\end{enumerate}
+Une copie est mise à l'écart et journalisée, jamais effacée en silence. L'intérêt est double : ne pas payer deux fois le même calcul et ne pas compter deux fois la même erreur contre un agent. La seconde empreinte ne reconnaît pas un son compressé avec pertes, dont les échantillons diffèrent.
+
+\section{Étape 2 : normalisation et détection de parole}
+\texttt{ffmpeg} décode l'audio en 16~kHz et corrige le niveau lorsqu'il s'écarte de plus de 6~dB de la cible. Silero~VAD mesure ensuite la durée de parole. Un silence, une tonalité ou une musique d'attente sans voix est classé immédiatement. Si le VAD entend au moins 2~secondes de parole, il oppose son veto à un classement en tonalité ou en musique.
+
+\section{Étape 3 : transcription, diarisation et rôle de l'agent}
+\texttt{faster-whisper} produit le texte et la position des mots. Les 611~appels du pilote étaient monophoniques\M, si bien que la séparation des voix dépend entièrement de la diarisation. Le système détermine ensuite laquelle des deux voix est celle de l'agent, en additionnant des indices.
+Le tableau~\ref{tab:indices} en donne le poids.
+
+\begin{table}[htb]\small
+\caption{Indices utilisés pour identifier l'agent (prototype)}\label{tab:indices}
+\begin{tabularx}{\textwidth}{|L|r|L|}
+\hline
+\entete \textbf{Indice} & \textbf{Points} & \textbf{Remarque}\\\hline
+Empreinte vocale connue & +8 & Suspendue en cible (chapitre~\ref{ch:gouvernance})\\\hline
+Mot-repère \og local. \fg{} et ses variantes & +3 par occurrence & Nom de société prononcé par l'agent\\\hline
+Première voix à dire le mot-repère & +3 & L'agent se présente en ouverture\\\hline
+Présentation (\og je vous appelle de la société\dots{} \fg) & +2 par occurrence &\\\hline
+Réplique typique du client & $-2$, deux fois au plus & \og C'est à quel sujet ? \fg\\\hline
+Première voix semblable à un automate & $-5$ & Répondeur ou standard\\\hline
+Première voix entendue & +1 & Départage\\\hline
+\end{tabularx}
+\end{table}
+
+L'écart de points donne un niveau de confiance. Dans le pilote, il est faible pour 71 des 562~appels où un rôle a été attribué (12,6~\%)\M : l'interface demande alors de vérifier les rôles.
+
+\section{Étape 4 : règles déterministes avant toute IA}
+\label{sec:regles}
+Le fichier \texttt{taxonomy.yaml} contient les définitions métier, les équivalences et les seuils. Un responsable peut le lire et le modifier sans programmer. Les règles s'appliquent dans l'ordre de la figure~\ref{fig:cascade}. Un \og oui \fg{} arrête la cascade et l'appel est conclu sans modèle.
+
+\diagramme[0.68\textwidth]{03-cascade-regles}{Cascade de décision avant l'appel à un modèle}{fig:cascade}
+
+Le tableau~\ref{tab:regles} illustre les règles de plausibilité.
+
+\begin{table}[htb]\small
+\caption{Exemples de règles de plausibilité}\label{tab:regles}
+\begin{tabularx}{\textwidth}{|P{4.3cm}|L|P{3.6cm}|}
+\hline
+\entete \textbf{Qualification de l'agent} & \textbf{Condition d'impossibilité} & \textbf{Effet}\\\hline
+\texttt{OK\_RDV} & Appel de moins de 30~s & Écart établi\\\hline
+Refus argumenté & Appel de moins de 15~s & Écart établi\\\hline
+Toute qualification de valeur $\geq 1$ & Seconde voix présente moins de 1~s & Écart établi\\\hline
+\texttt{REPONDEUR} & Au moins 40~s, 6~tours, 2~réponses humaines brèves, sans bip & Écart, issue réelle inconnue\\\hline
+\texttt{APPEL\_RACCROCHE} & Au moins 60~s, 8~tours, 10~s par voix & Signalé, le modèle tranche\\\hline
+\end{tabularx}
+\end{table}
+
+D'autres règles, dites d'ancrage, cherchent les mots attendus. Un \texttt{RAPPEL\_PERSONNEL} sans \og rappeler \fg, \og plus tard \fg{} ni aucun jour est signalé au manager, sans changer le statut.
+
+Dans le pilote, les règles ont conclu 85~appels sur 611, soit \VPartRegles~\% (intervalle de Wilson \cite{wilson1927interval} à 95~\% : \VPartReglesBas{} à \VPartReglesHaut~\%)\M. Leur traitement prend 0,02~s en médiane, contre 7,8~s pour un audit par modèle. L'intervalle décrit l'incertitude d'échantillonnage pour des appels comparables ; il ne vaut pas pour l'ensemble du trafic, où les appels sans réponse sont sans doute plus nombreux.
+
+\section{Étape 5 : audit par IA sous quota}
+L'échantillon combine trois motifs : agent dont le taux d'écart atteint 20~\%, agent ayant moins de cinq audits, tirage aléatoire de 10~\% du reste. Le tirage dépend de l'empreinte de la référence d'appel, il est donc reproductible.
+
+\textbf{Ces réglages par défaut ne conviennent pas au volume cible} : 10~\% du flux représentent \num{17000}~appels, bien plus que les \num{5000}~audits prévus. Le sprint~2 fixe donc un budget quotidien. Une part, 30~\% au moins, reste purement aléatoire afin d'estimer la qualité sans biais ; le reste suit le risque.
+
+Avant l'envoi, les numéros, adresses, noms introduits par une formule et autres identifiants sont remplacés par des marqueurs. Le coût est \emph{réservé} dans la base avant la requête, puis soldé après la réponse. Le système s'arrête à 90~\% de chaque limite connue. Quand tous les quotas sont épuisés, l'appel est reporté.
+
+Le modèle renvoie un code, une confiance, une citation et une explication. Il peut répondre \texttt{INDETERMINE}. Le code compare ensuite ce résultat au tag :
+\begin{itemize}
+  \item \texttt{MATCH} : même issue, ou équivalence déclarée ;
+  \item \texttt{REVIEW} : doute, tag inconnu ou réponse du modèle sans indice dans la conversation ;
+  \item \texttt{MISMATCH} : issue différente, surestimée ou sous-estimée selon la valeur commerciale.
+\end{itemize}
+Ce dernier garde-fou évite d'accuser un agent sur une réponse que les mots prononcés ne soutiennent pas.
+
+\section{Étapes 6 et 7 : décision humaine et historique}
+Le manager ouvre un dossier déjà situé au passage de preuve. Il approuve, corrige ou annule sa revue. Sa décision devient la valeur officielle, et la réponse de l'IA reste conservée à côté pour mesurer sa qualité.
+
+\diagramme[0.5\textwidth]{05-etats-audit}{États d'un appel et de sa revue}{fig:etats}
+
+\section{Exceptions}
+Un échec ne doit jamais faire disparaître un appel. Le tableau~\ref{tab:exceptions} associe une réponse à chaque situation.
+
+\begin{table}[htb]\small
+\caption{Traitement des cas d'exception}\label{tab:exceptions}
+\begin{tabularx}{\textwidth}{|L|L|}
+\hline
+\entete \textbf{Situation} & \textbf{Réponse du système}\\\hline
+Fichier illisible & Erreur enregistrée, nouvel essai à délai croissant\\\hline
+Limite de débit atteinte (429) & Mise au repos du fournisseur, passage au suivant\\\hline
+Quotas épuisés & Report de l'appel et reprise à la réouverture\\\hline
+JSON mal formé & Réparation locale avant une nouvelle requête\\\hline
+Clé refusée & Fournisseur désactivé pour le lot\\\hline
+Arrêt pendant un lot & Reprise de ce qui manque seulement\\\hline
+Tag absent de la taxonomie & \texttt{REVIEW}, sans supposition\\\hline
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\section*{Conclusion}
+Le processus réserve l'IA aux appels que des contrôles simples ne tranchent pas, et réserve la décision à l'humain. Le chapitre~\ref{ch:architecture} présente les composants qui le réalisent et les compromis acceptés.

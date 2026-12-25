@@ -1,0 +1,61 @@
+classDiagram
+    direction TB
+    class Call {
+        +int id
+        +str call_ref
+        +str agent_id
+        +str agent_tag
+        +float duration_s
+        +str file_sha256
+        +str pcm_sha256
+        +int duplicate_of
+    }
+    class Duplicate {
+        +str source
+        +str kind
+        +str moved_to
+    }
+    class ScreenResult {
+        +str kind
+        +float speech_s
+        +list tone_runs
+    }
+    class Taxonomy {
+        +list codes
+        +resolve(tag) str
+        +value(code) int
+        +equivalent(a, b) bool
+    }
+    class PlausibilityRule {
+        +list tags
+        +float max_duration_s
+        +float max_speech_s
+        +str decide
+    }
+    class AnchorRule {
+        +list any_of
+        +str speaker
+        +str decide
+    }
+    class Decision {
+        +dict cls
+        +str model
+        +list flags
+        +decided() bool
+    }
+    class User {
+        +str username
+        +str role
+        +bool disabled
+    }
+    class Session {
+        +str token_hash
+        +str expires_at
+    }
+    Call "1" --> "0..*" Duplicate : copies écartées
+    Call "1" --> "0..1" ScreenResult : mesuré par
+    Taxonomy "1" *-- "0..*" PlausibilityRule
+    Taxonomy "1" *-- "0..*" AnchorRule
+    Call "1" --> "0..1" Decision : tranché par
+    Decision ..> Taxonomy : applique
+    User "1" --> "0..*" Session

@@ -1,0 +1,115 @@
+\chapter{Sprint 1 : ingestion et tri déterministe}
+\label{ch:s1}
+\renewcommand{\placefig}{H}
+\colorlet{entete}{sprint1}
+
+\section*{Introduction}
+Le sprint~1 construit la base du service. Il réalise les épopées E1 et E2, ainsi que les premiers récits de E6 et E7. Il produit de la valeur seul : même sans modèle de langage, il écarte les appels vides et signale les qualifications impossibles.
+
+\section{Planification du sprint}
+Le sprint occupe les semaines 1 à 4 et représente 41~points.
+
+\begin{objectif}{1}
+À la fin du sprint, tout appel déposé est enregistré une seule fois, mesuré, et tranché sans IA lorsque les règles le permettent.
+\end{objectif}
+
+Le tableau~\ref{tab:s1-ca} précise les conditions d'acceptation de chaque récit du Product Backlog.
+
+{\small
+\begin{xltabular}{\textwidth}{|c|L|c|}
+\caption{Backlog et critères d'acceptation du sprint 1}\label{tab:s1-ca}\\
+\hline\entete \textbf{Récit} & \textbf{Critères d'acceptation} & \textbf{Points}\\\hline\endfirsthead
+\hline\entete \textbf{Récit} & \textbf{Critères d'acceptation} & \textbf{Points}\\\hline\endhead
+\cellcolor{sprint1}E1-1 & \textbf{Étant donné} un fichier en cours de copie, \textbf{lorsque} sa taille reste stable 3~s, \textbf{alors} il est mis en file. Un arrêt du service pendant un lot de \num{1000}~fichiers ne perd aucun appel. & 5\\\hline
+\cellcolor{sprint1}E1-2 & Une copie exacte et le même son placé dans un autre conteneur sont écartés et journalisés. Deux copies traitées simultanément ne donnent qu'un seul appel actif. & 5\\\hline
+\cellcolor{sprint1}E1-3 & 100~\% des appels du lot d'essai ont un agent et un tag, ou une anomalie explicite. Les fichiers CSV en UTF-8 et en ANSI sont lus. & 3\\\hline
+\cellcolor{sprint1}E2-1 & Silence, tonalité et musique sans voix sont classés sans transcription. Aucun appel contenant 2~s de parole ou plus n'est classé comme tonalité ou musique. & 5\\\hline
+\cellcolor{sprint1}E2-2 & Un fichier de taxonomie invalide est refusé avec un message clair et l'ancien reste actif. Les statuts sont recalculés sans nouvelle requête à un modèle. & 5\\\hline
+\cellcolor{sprint1}E2-3 & Chaque décision nomme sa règle et sa raison. Aucun quota n'est consommé. Les règles sont testées sur 50~cas au moins. & 8\\\hline
+\cellcolor{sprint1}E6-1 & Un manager sans affectation ne voit aucun appel. Un appel hors périmètre renvoie 404. Une page d'administration est refusée par l'API elle-même. & 5\\\hline
+\cellcolor{sprint1}E7-1 & Analyse d'impact rédigée et soumise pour avis, registre complété, information des agents validée. & 5\\\hline
+\multicolumn{2}{|r|}{\textbf{Total}} & \textbf{41}\\\hline
+\end{xltabular}}
+
+\needspace{8\baselineskip}
+\section{Analyse des besoins}
+\subsection{Acteurs}
+\begin{itemize}
+  \item \textbf{Dossier surveillé} : déclenche l'ingestion dès qu'un fichier est complet ;
+  \item \textbf{Administrateur} : importe les lots, règle la taxonomie et suit la file de traitement.
+\end{itemize}
+
+\subsection{Diagramme de cas d'utilisation}
+La figure~\ref{fig:s1-uc} présente les interactions du sprint. Mermaid ne propose pas de notation UML native pour les cas d'utilisation dans tous ses moteurs de rendu. Les acteurs et les cas sont donc représentés par des formes arrondies, les relations \og include \fg{} par des flèches pointillées.
+
+\diagramme[0.86\textwidth]{s1-cas-utilisation}{Sprint 1 : diagramme de cas d'utilisation}{fig:s1-uc}
+
+\subsection{Description textuelle : déposer un lot d'appels}
+
+Le tableau~\ref{tab:s1-uc} décrit le cas principal du sprint.
+
+\begin{table}[H]\small
+\caption{Description textuelle : \og Déposer un lot d'appels \fg}\label{tab:s1-uc}
+\begin{tabularx}{\textwidth}{|P{3.2cm}|L|}
+\hline
+\multicolumn{2}{|c|}{\cellcolor{entete}\textbf{Cas d'utilisation : déposer un lot d'appels}}\\\hline
+\textbf{Objectif} & Enregistrer chaque appel une seule fois et trancher sans IA ceux que les règles peuvent conclure.\\\hline
+\textbf{Acteurs} & Dossier surveillé (déclencheur)\newline Administrateur (suivi de la file)\\\hline
+\textbf{Pré-condition} & Le fichier est complet et son nom permet de retrouver l'agent et le tag.\\\hline
+\textbf{Post-condition} & L'appel est enregistré, mesuré, puis conclu par une règle ou mis en attente de transcription.\\\hline
+\textbf{Scénario principal} & \textbf{1.} Le lot est déposé dans le dossier surveillé.\newline \textbf{2.} Le système attend que la taille du fichier soit stable.\newline \textbf{3.} Il calcule l'empreinte SHA-256 et vérifie l'unicité.\newline \textbf{4.} Il normalise l'audio et mesure la parole.\newline \textbf{5.} Il applique le filtre acoustique et les règles.\\\hline
+\textbf{Scénarios alternatifs} & \textbf{[A1]} Copie déjà connue : fichier écarté et journalisé.\newline \textbf{[A2]} Fichier illisible : erreur enregistrée, puis nouvel essai.\\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Diagramme de séquence}
+La figure~\ref{fig:s1-sq} détaille les échanges entre les composants. L'unicité est vérifiée deux fois : sur les octets avant tout calcul, puis sur le son décodé.
+
+\diagramme[0.74\textwidth]{s1-sequence}{Sprint 1 : de l'arrivée d'un fichier à la décision par règle}{fig:s1-sq}
+
+\section{Conception}
+La figure~\ref{fig:s1-cl} présente les classes principales. La classe \texttt{Decision} isole le résultat des règles. Une décision absente (\texttt{cls} vide) signifie que l'appel poursuit son parcours. Les signalements (\texttt{flags}) sont conservés dans les deux cas.
+
+\diagramme[1\textwidth]{s1-classes}{Sprint 1 : diagramme de classes}{fig:s1-cl}
+
+\needspace{9\baselineskip}
+\section{Livrables}
+\begin{itemize}
+  \item Analyse d'impact soumise pour avis ;
+  \item Préparation audio et filtre acoustique ;
+  \item Taxonomie validée par le métier et moteur de règles ;
+  \item Authentification et périmètres explicites par agent ;
+  \item Service d'ingestion et de déduplication, avec son journal.
+\end{itemize}
+
+\section{Risques et critères de sortie}
+
+Le tableau~\ref{tab:s1-r} associe une réponse à chaque risque du sprint.
+
+\begin{table}[H]\small
+\caption{Risques du sprint 1}\label{tab:s1-r}
+\begin{tabularx}{\textwidth}{|L|L|}
+\hline
+\entete \textbf{Risque} & \textbf{Réponse}\\\hline
+Nom de fichier ou export de téléphonie non conforme & Obtenir un échantillon réel en semaine~1, rejeter explicitement\\\hline
+Seuils trop sévères & Mesurer la précision de chaque règle, rétrograder en simple signalement\\\hline
+Désaccord sur les définitions & Atelier métier en semaine~2, arbitrage du Product Owner\\\hline
+Avis juridique tardif & Dépôt dès la semaine~2, sprint~2 limité aux données déjà autorisées\\\hline
+\end{tabularx}
+\end{table}
+
+\begin{termine}
+\textbf{Critères de sortie.} Le sprint est terminé lorsque :
+\begin{itemize}
+  \item la définition commune (section~\ref{sec:dod}) est satisfaite ;
+  \item un lot de \num{10000}~fichiers est ingéré sans perte ni doublon actif ;
+  \item chaque règle décisive atteint 95~\% de précision sur les cas annotés ;
+  \item la préparation tient \num{8500}~appels par heure sur le serveur cible, soit le flux quotidien en 20~heures.
+\end{itemize}
+\end{termine}
+
+\FloatBarrier
+\section*{Conclusion}
+À l'issue du sprint~1, chaque appel est unique, mesuré et, lorsque c'est possible, tranché par une règle explicable. Le sprint~2 traite les appels que ces règles laissent indécis.
+\colorlet{entete}{neutre}
+\renewcommand{\placefig}{htb}
