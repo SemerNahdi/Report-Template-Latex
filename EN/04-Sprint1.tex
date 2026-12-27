@@ -1,0 +1,140 @@
+\chapter{Sprint 1: Every Call Checked Once}
+\label{ch:s1}
+\renewcommand{\placefig}{htb}
+\colorlet{entete}{sprint1}
+
+Chapter~\ref{ch:risks} closed the business side with a plan. This first sprint builds the base on which the rest stands: a safe place for the calls, a first check on each of them, and rules that the business can read. It is useful on its own, because it already finds impossible tags without any artificial intelligence.
+
+\section{Goal and backlog}
+\begin{goal}{1}
+every call that arrives is saved once, measured, and settled without AI whenever a written rule is enough.
+\end{goal}
+
+Table~\ref{tab:s1} lists the work. The priority is \emph{M} for a must and \emph{S} for a should. The last column shows the starting point: \emph{done} means the prototype has the feature and it must still pass its conditions, \emph{part} means it is incomplete, \emph{new} means it does not exist.
+
+{\small
+\begin{xltabular}{\textwidth}{|c|L|L|c|c|c|}
+\caption{Sprint 1 backlog (weeks 1 to 4, 46 points)}\label{tab:s1}\\
+\hline\head \textbf{No.} & \textbf{User story} & \textbf{Accepted when} & \textbf{Prio.} & \textbf{Pts} & \textbf{Start}\\\hline\endfirsthead
+\hline\head \textbf{No.} & \textbf{User story} & \textbf{Accepted when} & \textbf{Prio.} & \textbf{Pts} & \textbf{Start}\\\hline\endhead
+1.1 & As an administrator, I drop calls in a folder and they are taken in & Stopping the service during a batch of \num{1000}~files loses no call & M & 5 & done\\\hline
+1.2 & As an administrator, I want copies set aside & The same file, or the same sound in another file, gives one active call & M & 5 & done\\\hline
+1.3 & As an administrator, I link each call to its agent and tag & Each call has both, or a clear error message & M & 3 & done\\\hline
+1.4 & As an administrator, I want empty calls found early & No call with 2~seconds of speech is classed as empty & M & 5 & done\\\hline
+1.5 & As a business owner, I edit tags and thresholds myself & A wrong file is refused and the old one stays active & M & 5 & done\\\hline
+1.6 & As a manager, I see why a tag is impossible & Each decision names its rule, tested on 50~cases & M & 8 & done\\\hline
+1.7 & As a data protection lead, I see every \enquote{do not call again} request & None is counted as correct under another tag & M & 3 & new\\\hline
+1.8 & As a user, I only see the calls that concern me & A manager with no agents sees nothing & M & 5 & part\\\hline
+1.9 & As a data protection lead, I have the impact assessment and the register & Both are sent for opinion before any wider test & M & 5 & new\\\hline
+1.10 & As an administrator, I can restore the data after a failure & A backup is restored on another machine & M & 2 & new\\\hline
+\end{xltabular}}
+
+\section{Process: from file to first decision}
+\label{sec:intake}
+A call goes through seven steps. This sprint delivers the first three, shown in colour.
+
+\steps{1}
+
+Figure~\ref{fig:s1sq} follows a new file. Its fingerprint (SHA-256) is compared with the known ones, first for the file and then for the sound itself. Three copies were found this way in the prototype\M. The sound is then levelled with \texttt{ffmpeg}, and Silero~VAD measures how long people speak \cite{silero}. Silences and tones stop here: 12~calls were set aside before any transcription\M.
+
+\fig[0.8\textwidth]{diagrams/s1-sequence}{Sprint 1: from file to first decision}{fig:s1sq}
+
+Then come the written rules, in the order of Figure~\ref{fig:rules}. The first \enquote{yes} ends the search. For example, an appointment cannot be made in less than 30~seconds, and a voicemail does not answer questions. The rules that need words are ready in this sprint and start working when Sprint~2 brings the text.
+
+\fig[0.62\textwidth]{diagrams/03-cascade-regles}{The rules that come before any AI}{fig:rules}
+
+A failure must never make a call disappear. Table~\ref{tab:s1x} gives the answer to each problem that can happen during these steps.
+
+\begin{table}[htb]\small
+\caption{Sprint 1: when something goes wrong}\label{tab:s1x}
+\begin{tabularx}{\textwidth}{|P{5cm}|L|}
+\hline
+\head \textbf{Problem} & \textbf{What the system does}\\\hline
+The file is still being copied & It waits until the size stops changing\\\hline
+The file cannot be read & The error is recorded, and the call is tried again later, with longer and longer waits\\\hline
+The same call arrives twice & The copy is set aside and logged, never erased in silence\\\hline
+The agent's tag is unknown & The call goes to \enquote{review}, with no guess\\\hline
+The service stops during a batch & Only the missing work is done after the restart\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Architecture: one server, one exit}
+\label{sec:archi}
+The technical choices follow the governance choices. Data must stay inside, the team is small, and the rules must be readable. Figure~\ref{fig:archi} shows the whole system and what this sprint puts in place: intake, sound check, rules, storage and access rights. The same drawing returns in the next two sprints, so that the reader can see the system grow.
+
+\archi{1}{Architecture after Sprint 1 (blue: added now, dashed: planned later)}{fig:archi}
+
+Table~\ref{tab:choices} gives the reason and the price of each choice.
+
+\begin{table}[htb]\small
+\caption{Sprint 1: technical choices}\label{tab:choices}
+\begin{tabularx}{\textwidth}{|P{2.4cm}|P{3.3cm}|L|L|}
+\hline
+\head \textbf{Need} & \textbf{Choice} & \textbf{Why} & \textbf{Price to pay}\\\hline
+Database & SQLite in WAL mode & One file, nothing to administer & One writer at a time\\\hline
+Server & Python, FastAPI & Same language as the speech tools & Background work in one process\\\hline
+Business rules & \texttt{taxonomy.yaml} & Readable without programming & Thresholds to tune\\\hline
+\end{tabularx}
+\end{table}
+
+In WAL mode, managers can read while new calls are being written \cite{sqlitewal}. The write log must be merged regularly into the database, so a merge is planned every night and an alert is raised if the log exceeds 64~MB. If only the audited calls keep a transcript, the database grows by about \VBaseAnGo~GB a year. The company would move to PostgreSQL beyond 100~GB, or if a write waits more than half a second.
+
+\section{Design}
+Figure~\ref{fig:s1uc} shows who uses this first version. People are drawn as figures and other systems as boxes, a convention kept in the next sprints. All the checks are \emph{included} in the intake of a call, so none can be forgotten. Figure~\ref{fig:s1cl} shows the main classes behind it. \texttt{Decision} keeps the rule and its reason together, so that no call can be judged without an explanation.
+
+\renewcommand{\placefig}{H}
+\usecase[0.92\textwidth]{s1}{Sprint 1: use cases}{fig:s1uc}
+
+\renewcommand{\placefig}{htb}
+\fig[0.68\textwidth]{diagrams/s1-classes}{Sprint 1: main classes}{fig:s1cl}
+
+\FloatBarrier
+\section{Risks: from cause to solution}
+Table~\ref{tab:s1r} takes the four risks assigned to this sprint. It starts from the cause found in the prototype, gives the solution, and ends with the test that proves it. The two scores are those of the register: today, and expected after the sprint.
+
+\begin{table}[htb]\small
+\caption{Sprint 1: how four risks are solved}\label{tab:s1r}
+\begin{tabularx}{\textwidth}{|P{2.3cm}|c|L|L|L|}
+\hline
+\head \textbf{Risk} & \textbf{Score} & \textbf{Cause} & \textbf{Solution} & \textbf{Proof}\\\hline
+R5 Missed refusal & \hi{9} $\to$ \lo{3} & A rule treats \enquote{do not call again} as a simple refusal & Two separate tags and one alert for each request & The 12~known calls all raise an alert\\\hline
+R6 Wrong access & \me{6} $\to$ \lo{3} & A manager with no agents sees all of them & Closed by default, second factor for the administrator & Test with a manager who has no agents\\\hline
+R7 No backup & \me{6} $\to$ \lo{3} & One copy of the data, one person who knows the code & Daily encrypted backup, guide, second maintainer & Restore done in front of the data lead\\\hline
+R14 Lost or double call & \me{4} $\to$ \lo{2} & No comparison with the phone system & Double fingerprint and safe restart (already there), daily comparison of the two lists & \num{10000}~files taken in, none missing\\\hline
+\end{tabularx}
+\end{table}
+
+\textbf{R5, the refusal that nobody saw.} The prototype already recognises the words. What failed was the business rule, which accepted a reasoned refusal as an equal answer. The solution costs one line in the rules file and one alert, but it needs a decision from management, since it changes what counts as an error. This is why Table~\ref{tab:raci} gives the ownership of the rules to the business and not to the developer.
+
+\textbf{R6, a small setting that weakens a good control.} The filter by agent works and is tested. Only its default value is wrong. Changing it costs almost nothing and removes most of the risk. Access rights are applied by the server and not only by the menu: when a manager opens the address of an administration page, the answer is the one in Figure~\ref{fig:denied}.
+
+\begin{figure}[htb]\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fcolorbox{gray!50}{white}{\includegraphics[width=0.72\textwidth]{screens/manager-access-denied.png}}}
+\caption{A manager opens an administration page: \enquote{Access restricted to administrators}}\label{fig:denied}
+\end{figure}
+
+\section{Evaluation and limits}
+\label{sec:s1eval}
+Table~\ref{tab:s1e} separates what the prototype has shown from what this sprint still has to prove.
+
+\begin{table}[htb]\small
+\caption{Sprint 1: what is known and what is not}\label{tab:s1e}
+\begin{tabularx}{\textwidth}{|P{2.6cm}|L|L|}
+\hline
+\head \textbf{Subject} & \textbf{Measured on the prototype [M]} & \textbf{Still to prove}\\\hline
+Rules & 84~calls out of 608 settled, or \VPartRegles\%, in 0.02~seconds each & Each rule is right in at least 95\% of cases, or it is removed\\\hline
+Sound check & 1.2~seconds per call (median) & \num{170000}~calls in one day: about \VHeuresPrep~hours of work, shared by \VCouloirsPrep~parallel tasks\\\hline
+Intake & No active duplicate in 608~calls & No loss on \num{10000}~files\\\hline
+\end{tabularx}
+\end{table}
+
+Three limits must be kept in mind:
+\begin{itemize}
+  \item \textbf{A rule repeats its mistakes.} A badly set threshold gives the same wrong answer on every call. In the prototype, 76~of the 84~rule decisions are mismatches, so each rule will be tested alone.
+  \item \textbf{The thresholds were tuned on the same calls.} They must be checked on calls that were never used for tuning.
+  \item \textbf{A copy compressed again is not recognised}, because its sound is slightly different.
+\end{itemize}
+
+After Sprint~1, each call is unique, measured and, when possible, settled by a rule that anyone can read. One blocking risk out of five is gone. In the prototype, the rules could not settle about 86\% of the calls. To judge those, the tool has to understand what was said, which is the work of Sprint~2.
+
+\colorlet{entete}{neutre}

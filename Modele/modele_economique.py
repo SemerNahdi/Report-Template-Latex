@@ -2,7 +2,7 @@
 
     python Modele/modele_economique.py        # depuis Report/
 
-Toutes les hypothèses sont en tête de fichier. Le script réécrit Metadata/Chiffres.tex (macros LaTeX utilisées dans le
+Toutes les hypothèses sont en tête de fichier. Le script réécrit Metadata/Figures.tex (macros LaTeX utilisées dans le
 rapport) et affiche les mêmes valeurs : changer une hypothèse ici puis recompiler met le rapport à jour.
 Les phrases qui interprètent un résultat (« ne s'amortit pas », etc.) doivent alors être relues.
 Origine : [D] donnée de l'entreprise, [M] mesurée sur le prototype le 25/12/2026, [H] hypothèse à valider.
@@ -12,7 +12,7 @@ from pathlib import Path
 
 # --- Volumes -------------------------------------------------------------------------------------------------------
 APPELS_JOUR = 170_000          # [D]
-DUREE_MOY_S = 132.68           # [M] 611 appels
+DUREE_MOY_S = 133.07           # [M] 608 appels, base relue le 27/12/2026
 OCTETS_S = 8_000               # [M] WAV téléphonique 8 kHz
 JOURS_MOIS, JOURS_AN = 21, 250 # [H]
 # --- Picking manuel ------------------------------------------------------------------------------------------------
@@ -98,6 +98,21 @@ capex = (equipe + MATERIEL + FORMATION + JURIDIQUE) * (1 + ALEAS)
 v["CoutEquipe"], v["CoutAleas"], v["Capex"] = (equipe, 0), (capex - capex / (1 + ALEAS), 0), (capex, 0)
 run = sum(c for _, c in RUN)
 v["Run"] = run, 0
+# coût unitaire et effet d'échelle (chapitre sur le service) ; l'investissement central est réparti sur trois ans
+rev_an = MANAGERS * H_REVUE * JOURS_AN * COUT_H_MANAGER
+total_cible = run + rev_an + capex / 3
+v["CoutEcoute"] = COUT_H_MANAGER * MIN_PAR_ECOUTE / 60, 2
+v["CoutRevue"] = COUT_H_MANAGER * MIN_PAR_REVUE / 60, 2
+v["CoutRevuesAn"] = rev_an, 0
+v["AmortAn"] = capex / 3, 0
+v["CoutCibleAn"] = total_cible, 0
+v["CoutControleCible"] = total_cible / (AUDITS_IA_JOUR * JOURS_AN), 2
+v["FacteurCout"] = (COUT_H_MANAGER * MIN_PAR_ECOUTE / 60) / (total_cible / (AUDITS_IA_JOUR * JOURS_AN)), 0
+v["HausseDecisions"] = 100 * (H_REVUE / MIN_PAR_REVUE / (H_PICKING / MIN_PAR_ECOUTE) - 1), 0
+v["MoisJugerAvant"] = 246 / n_am, 0
+v["MoisJugerApres"] = 246 / (AUDITS_IA_JOUR * JOURS_MOIS / AGENTS), 0
+v["HeuresLibManager"] = heures_lib / MANAGERS, 0
+v["HeuresLibAgent"] = heures_lib / AGENTS, 1
 courbes = {}
 for nom, (temps, erreurs, derive) in SCENARIOS.items():
     gain_t, gain_e, inv = heures_lib * COUT_H_MANAGER * temps, expo * erreurs, capex * derive
@@ -140,8 +155,8 @@ v["BaseAnGo"] = ((APPELS_JOUR - AUDITS_IA_JOUR) * PAGES["Metadonnee"] + AUDITS_I
 v["BaseAnToutGo"] = APPELS_JOUR * PAGES["Audit"] * JOURS_AN / 1e9, 0
 v["GroqAppelsJour"] = 28800 * .9 / DUREE_MOY_S, 0
 v["LlmGratuitJour"] = .9 * (3 * 400 + 250 + 50 + 1000 / 31), 0
-bas, haut = wilson(85, 611)
-v["PartRegles"], v["PartReglesBas"], v["PartReglesHaut"] = (100 * 85 / 611, 1), (100 * bas, 1), (100 * haut, 1)
+bas, haut = wilson(84, 608)
+v["PartRegles"], v["PartReglesBas"], v["PartReglesHaut"] = (100 * 84 / 608, 1), (100 * bas, 1), (100 * haut, 1)
 
 if __name__ == "__main__":
     out = ["% Généré par Modele/modele_economique.py : ne pas modifier à la main."]
@@ -153,5 +168,5 @@ if __name__ == "__main__":
         pts = " ".join(f"({i},{y})" for i, y in enumerate(c))
         out.append(rf"\newcommand{{\Courbe{nom}}}{{{pts}}}")
         print(nom, c)
-    dest = Path(__file__).resolve().parent.parent / "Metadata" / "Chiffres.tex"
+    dest = Path(__file__).resolve().parent.parent / "Metadata" / "Figures.tex"  # version anglaise ; Chiffres.tex reste figé avec la version française v2
     dest.write_text("\n".join(out) + "\n", encoding="utf-8")

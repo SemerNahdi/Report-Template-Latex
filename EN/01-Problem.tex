@@ -1,0 +1,180 @@
+\chapter{The Problem: A Control That Cannot Keep Up}
+\label{ch:problem}
+
+Before judging a solution, we need to know the company and understand what is wrong today. This chapter introduces Tricom, follows its calls through one working day, measures the gap between the calls made and the calls checked, and puts a price on it.
+
+Each figure in this report shows where it comes from: \textbf{[C]} for data given by the company, \textbf{[M]} for a measurement made on the prototype, and \textbf{[A]} for an assumption that the company still has to confirm.
+
+\section{The host company: Tricom}
+\label{sec:tricom}
+\begin{wrapfigure}{r}{4.6cm}
+\centering\vspace{-10pt}
+\includegraphics[width=4cm]{logo-tricom.png}
+\caption{Tricom's logo}\label{fig:logo}
+\vspace{-6pt}
+\end{wrapfigure}
+Tricom is a Tunisian company founded in 2012. It manages customer relations and business processes for other companies, which entrust it with their calls or part of their administrative work. The company describes its philosophy in three words: continuous improvement, excellence and sustainability. In practice, it adapts each service to the client and trains its own staff, since the quality of a call centre depends first on the people who speak.
+
+Its services fall into three families, presented in Table~\ref{tab:services}.
+
+\begin{table}[htb]\small
+\caption{Tricom's services}\label{tab:services}
+\begin{tabularx}{\textwidth}{|P{3.2cm}|L|P{4.6cm}|}
+\hline
+\head \textbf{Family} & \textbf{Services} & \textbf{What the client receives}\\\hline
+Finding customers & Telemarketing, lead generation and qualification, \textbf{appointment scheduling} & Prospects who are really interested\\\hline
+Keeping customers & Customer support, retention, debt collection & Customers who are answered and followed\\\hline
+Supporting the business & Data entry and processing, text recognition (OCR), consulting & Time to focus on the main activity\\\hline
+\end{tabularx}
+\end{table}
+
+This report concerns the first family, and more precisely appointment scheduling: agents in Tunisia call businesses in France on behalf of a client. In this activity Tricom does not sell calls. It sells \emph{reliable information} about each prospect: who is interested, who is not, and who must not be called again. The quality of this information is therefore the quality of the service itself.
+
+\section{One small choice at the end of each call}
+\label{sec:tags}
+This information is created in one second. When the call ends, the agent chooses one tag from a closed list of~28. Table~\ref{tab:tags} groups them by commercial value and shows how often agents used them in the 608~real calls of the prototype.
+
+\begin{table}[htb]\small
+\caption{The 28 tags by commercial value (3 is the highest), and their use in 608 calls [M]}\label{tab:tags}
+\begin{tabularx}{\textwidth}{|c|L|r|}
+\hline
+\head \textbf{Value} & \textbf{Tags} & \textbf{Calls}\\\hline
+3 & Appointment made & 1\\\hline
+2 & Appointment at a later date, personal call-back, follow-up & 110\\\hline
+1 & Reasoned refusal, not interested, no budget, firm refusal, blocked by reception, already equipped, already a customer, \textbf{do not call again}, not available, wrong number & 379\\\hline
+1 & Not a target, with its reasons: group, legal form, activity, business closed, budget, already renewed, age (one to five months) & 19\\\hline
+0 & Hung up, voicemail & 87\\\hline
+-- & No recognised tag & 12\\\hline
+\end{tabularx}
+\end{table}
+
+Three tags alone, reasoned refusal, firm refusal and personal call-back, cover 402~calls, or two out of three\M. When a few tags are used for almost everything, only listening can tell whether they are right. Many people depend on the answer, as Table~\ref{tab:people} shows.
+
+\begin{table}[htb]\small
+\caption{Who depends on the tags}\label{tab:people}
+\begin{tabularx}{\textwidth}{|P{3.4cm}|L|L|}
+\hline
+\head \textbf{Person} & \textbf{What they need} & \textbf{What they may fear}\\\hline
+Agent & A fair evaluation, based on facts & Being punished by a machine\\\hline
+Manager & To know which calls deserve attention & Losing control, or being watched\\\hline
+Sales management & Reliable figures and fewer lost prospects & Paying for a tool with no visible effect\\\hline
+Person called & A refusal that is respected & Their voice being used without their knowledge\\\hline
+Data protection lead & Processing that is justified and documented & A surveillance tool that grows over time\\\hline
+\end{tabularx}
+\end{table}
+
+The right-hand column matters as much as the middle one. The needs lead to the impact studied in Chapter~\ref{ch:impact}, and the fears lead to the risks studied in Chapter~\ref{ch:risks}.
+
+\section{One day in numbers}
+\label{sec:day}
+Table~\ref{tab:day} describes one working day. Only the first line comes from the company. The others are assumptions, or results calculated from them, and the last column says how each assumption can be confirmed.
+
+\begin{table}[htb]\small
+\caption{One working day at the centre}\label{tab:day}
+\begin{tabularx}{\textwidth}{|L|r|P{5.6cm}|}
+\hline
+\head \textbf{Item} & \textbf{Value} & \textbf{Source, or how to confirm it}\\\hline
+\textbf{Calls made} & \textbf{\num{170000}} & [C]\\\hline
+Agents & 850 & [A] Human resources\\\hline
+Calls per agent & 200 & Calculated\\\hline
+Calls that become a real conversation & \num{42500} (25\%) & [A] Phone system\\\hline
+Calls with no answer, a voicemail or a quick hang-up & \num{127500} (75\%) & Calculated\\\hline
+Managers & 50, for 17~agents each & [A] Human resources\\\hline
+Time spent on picking, per manager & 1~h~30 & [A] Follow 10~managers for a week\\\hline
+Time to find, hear and note one call & 5~minutes & [A] Time 50~checks\\\hline
+\textbf{Calls checked} & \textbf{\VEcoutesJour} & Calculated\\\hline
+\end{tabularx}
+\end{table}
+
+The calls are also very different from each other. In the prototype they last 133~seconds on average, but Table~\ref{tab:length} shows how uneven they are: the longest calls are only 9\% of the total, and they take almost a third of the listening time.
+
+\begin{table}[htb]\small
+\caption{Length of the 608 calls [M]}\label{tab:length}
+\begin{tabularx}{\textwidth}{|L|r|r|r|}
+\hline
+\head \textbf{Length} & \textbf{Calls} & \textbf{Share of calls} & \textbf{Share of listening time}\\\hline
+Less than 30 seconds & 97 & 16\% & 2\%\\\hline
+30 seconds to 1 minute & 84 & 14\% & 5\%\\\hline
+1 to 2 minutes & 187 & 31\% & 21\%\\\hline
+2 to 5 minutes & 187 & 31\% & 41\%\\\hline
+More than 5 minutes & 53 & 9\% & 32\%\\\hline
+\end{tabularx}
+\end{table}
+
+This sample cannot be stretched to the whole centre. It contains few voicemails and hang-ups (14\% of the tags), while they are probably the majority of a real day. If all \num{170000}~calls lasted 133~seconds, each agent would speak for 7.4~hours a day, which is not realistic. The average is used here only for calls that contain a conversation. The real distribution, available in the phone system, is one of the first figures to ask for.
+
+Whatever their length, almost all these calls have one thing in common: nobody listens to them again. If the calls of one day were the 200~dots of Figure~\ref{fig:dots}, all the managers together would hear only the coloured one.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.36cm,y=0.36cm]
+\foreach \i in {0,...,39}{\foreach \j in {0,...,4}{\fill[gray!38] (\i,\j) circle[radius=0.12cm];}}
+\fill[white] (26,2) circle[radius=0.13cm];\fill[serieB] (26,2) circle[radius=0.15cm];
+\end{tikzpicture}
+\caption{About one call in 200 is checked today}\label{fig:dots}
+\end{figure}
+
+\section{How calls are checked today}
+Figure~\ref{fig:today} explains why, by following the calls after the agent has chosen a tag. Everything depends on the manager's initiative. Nobody knows why a call was chosen, and a check that finds no error usually leaves no trace.
+
+\fig[0.78\textwidth]{diagrams/01-processus-actuel}{What happens to \num{170000} calls in one day}{fig:today}
+
+\section{The size of the gap}
+\label{sec:gap}
+The two ends of this process do not have the same size. Table~\ref{tab:gap} gives the exact values and what they cost.
+
+\begin{table}[H]\small
+\caption{What manual picking can cover}\label{tab:gap}
+\begin{tabularx}{\textwidth}{|L|r|}
+\hline
+\head \textbf{Measure} & \textbf{Value}\\\hline
+\textbf{Share of calls checked} & \textbf{\VCouvManuelle\%}\\\hline
+Calls never checked & \num{169100} a day\\\hline
+Checks per agent & \VEcoutesAgentMois{} a month\\\hline
+Manager time spent on picking & \VHeuresPickingJour~hours a day\\\hline
+Cost of this time, at 18~TND an hour\Hy{} and 250~days a year\Hy & \VCoutPickingAn~TND a year\\\hline
+Staff needed to check every call by hand & \VEtpExhaustif{} full-time people\\\hline
+\end{tabularx}
+\end{table}
+
+The hourly cost is in line with published salaries \cite{salaires}. Hiring cannot close this gap: checking everything at 5~minutes per call would take more than twice as many people as the agents who make the calls. As a comparison, McKinsey reports that manual quality control usually covers less than 5\% of conversations \cite{mckinseyqa}. Tricom is far below that level.
+
+\section{A small sample is not the worst problem}
+\label{sec:sample}
+A survey can be reliable with few answers, as long as they are picked at random \cite{cochran1977sampling}. With \VEcoutesJour~random checks a day, the error rate of the whole centre would be known to within $\pm$\VMargeGlobale~points, which is quite good. The real weaknesses are elsewhere:
+\begin{itemize}
+  \item \textbf{Judgement varies.} Two managers may tag the same call differently, and nobody measures it.
+  \item \textbf{The choice is not random.} Managers pick calls or agents that already caught their attention, so the results cannot be generalised.
+  \item \textbf{Rare errors stay hidden.} A wrong tag has \VCouvManuelle\% chance of being heard. Even three serious errors on the same day have only \VProbaTroisErreurs\% chance of one being found.
+  \item \textbf{Agents are judged on too little.} With \VEcoutesAgentMois~checks a month, the margin of error for one agent is $\pm$\VMargeAgent~points. An agent with 20\% of errors looks the same as an agent with 10\%.
+\end{itemize}
+
+The last point is a fairness problem before it is a performance problem. Decisions about people are made with evidence that cannot support them.
+
+\section{What a wrong tag costs}
+\label{sec:cost}
+Not all errors cost the same. A call-back that was never promised wastes a few minutes. A real prospect tagged as \enquote{not interested} is lost. Table~\ref{tab:cost} gives the average.
+
+\begin{table}[htb]\small
+\caption{Average cost of a costly error [A]}\label{tab:cost}
+\begin{tabularx}{\textwidth}{|L|r|r|L|}
+\hline
+\head \textbf{Consequence} & \textbf{Share} & \textbf{Cost (TND)} & \textbf{Reason}\\\hline
+Useless call-back & 70\% & 0.67 & 4~minutes of agent time\\\hline
+Prospect lost or gone cold & 25\% & 4.00 & Part of the expected margin\\\hline
+False appointment & 5\% & 10.00 & Preparation and travel\\\hline
+\textbf{Weighted average} & & \textbf{\VCoutUnitaireErreur} & \\\hline
+\end{tabularx}
+\end{table}
+
+If 2\% of the \num{42500}~real conversations carry a costly error\Hy, the centre makes about \VErreursJour~costly errors a day. This represents \textbf{\VExpositionAn~TND a year}, more than the company spends on picking. A forgotten \enquote{do not call again} adds a legal risk that this figure does not include.
+
+\section{What the company needs}
+Picking has a governance gap as well as a capacity gap: the choice of calls, the criteria and the results are not recorded, so nobody can answer for them. The need has four parts:
+\begin{itemize}
+  \item a trace of every decision;
+  \item a clear and partly random choice of calls;
+  \item a first check on every call, without human effort;
+  \item direct access to the passage that proves the error.
+\end{itemize}
+
+Tricom now has a clear problem: a control that sees one call in two hundred, cannot treat agents fairly and leaves little trace. Others have met this problem before. The next chapter looks at what research and the market already offer.

@@ -1,0 +1,27 @@
+%%{init: {"sequence": {"wrapPadding": 14, "boxMargin": 9}, "themeCSS": ".messageText, .loopText, .loopText tspan {paint-order: stroke; stroke: #FFFFFF !important; stroke-width: 4px !important;} .messageText {transform: translateY(-3px);} .sequenceNumber {font-size: 14px !important;}"}}%%
+sequenceDiagram
+    autonumber
+    participant W as Watched folder
+    participant D as Duplicate check
+    participant B as SQLite
+    participant P as ffmpeg + VAD
+    participant R as Rules
+    W->>D: file unchanged for 3 s
+    Note over D: SHA-256<br/>of the bytes
+    D->>B: hash already known?
+    alt exact copy
+        B-->>D: original call
+        D->>W: move to .duplicates/
+        D->>B: log the duplicate
+    else new call
+        D->>B: save the call and its tag
+        B-->>P: call to prepare
+        Note over P: 16 kHz mono,<br/>normalised
+        P->>B: SHA-256 of decoded audio
+        P->>R: duration, speech, tones
+        alt silence, tone, no voice
+            R->>B: audit by rule, no quota used
+        else usable call
+            R->>B: waiting for transcription
+        end
+    end

@@ -1,0 +1,194 @@
+\chapter{The Impact: What CallGuard Changes}
+\label{ch:impact}
+
+Chapter~\ref{ch:problem} ended with four needs: check every call, choose the sample clearly, show the evidence and keep a trace. Chapter~\ref{ch:background} explained why the company builds its own answer. This chapter explains how CallGuard answers them, then measures the impact in three steps: what the prototype already shows, what the service would cost, and what the company would gain.
+
+\section{The service in brief}
+CallGuard gives each call the attention it deserves. Instead of a few full checks chosen by hand, it works on three levels, shown in Table~\ref{tab:levels}.
+
+\begin{table}[htb]\small
+\caption{Three levels of control}\label{tab:levels}
+\begin{tabularx}{\textwidth}{|P{2.6cm}|L|P{2.7cm}|P{2.4cm}|}
+\hline
+\head \textbf{Level} & \textbf{What is checked} & \textbf{Calls a day} & \textbf{Share}\\\hline
+1. Automatic & Is the call unique, long enough, with real speech, and possible with this tag? & \num{170000} & 100\%\\\hline
+2. Content & What was said, and does it match the tag? & \num{5000}\Hy & \VCouvIA\%\\\hline
+3. Human & A manager listens to the evidence and decides & \VRevuesJour\Hy & 0.7\%\\\hline
+\end{tabularx}
+\end{table}
+
+The three levels must not be confused. Every call is checked, but only level~2 understands the conversation, and only level~3 can confirm an error. Figure~\ref{fig:blueprint} shows how the work is shared. The repetitive part moves behind the scenes, and the manager keeps what needs a human: listening, deciding and talking to the agent.
+
+\fig[0.84\textwidth]{diagrams/07-plan-de-service}{CallGuard as a service: what people see and what happens behind}{fig:blueprint}
+
+\section{What changes for a manager}
+Table~\ref{tab:session} follows one control session, today and with CallGuard.
+
+\begin{table}[htb]\small
+\caption{One control session, before and after}\label{tab:session}
+\begin{tabularx}{\textwidth}{|P{2.2cm}|L|L|}
+\hline
+\head \textbf{Step} & \textbf{Today} & \textbf{With CallGuard}\\\hline
+Choose & Looks through recordings and picks a few & Opens a sorted list, with the reason for each call\\\hline
+Listen & Plays the whole call & Reads the text and plays the key passage\\\hline
+Decide & Compares with the rules from memory & Approves or corrects, using shared definitions\\\hline
+Record & Writes it down if there is time & The decision, author and date are saved\\\hline
+\textbf{Result} & \textbf{18 checks in 1 h 30}\Hy & \textbf{24 decisions in 1 h}\Hy\\\hline
+\end{tabularx}
+\end{table}
+
+If these times are confirmed, each manager makes \VHausseDecisions\% more decisions and gets half an hour back every day. Over a year, that is \VHeuresLibManager~hours per manager, or about \VHeuresLibAgent~hours of coaching for each agent.
+
+Figure~\ref{fig:dash} shows the manager's home page in the prototype. The screens in this report use invented data, so no real agent or client appears. The interface is in French, the language of the teams.
+
+\screen[0.8\textwidth]{dashboard-manager.png}{The manager's home page: share of correct tags (64\%), mismatches (16) and the most frequent error}{fig:dash}
+
+\section{What the prototype already shows}
+\label{sec:proto}
+The prototype has processed 608~real calls, or 22.5~hours of audio, made between September and December~2026. The figures below were read in its database on 27~December~2026. Table~\ref{tab:route} shows how these calls were treated. A written rule was enough for 84~of them, and an AI model studied the other~524.
+
+\begin{table}[htb]\small
+\caption{How the 608 calls were treated [M]}\label{tab:route}
+\begin{tabularx}{\textwidth}{|L|r|r|r|r|}
+\hline
+\head \textbf{Treated by} & \textbf{Calls} & \textbf{Tag confirmed} & \textbf{Mismatch} & \textbf{Doubt}\\\hline
+Written rules, no AI & 84 & 6 & 76 & 2\\\hline
+AI model & 524 & 245 & 237 & 42\\\hline
+\textbf{Total} & \textbf{608} & \textbf{251} (41\%) & \textbf{313} (52\%) & \textbf{44} (7\%)\\\hline
+\end{tabularx}
+\end{table}
+
+These results describe what the tool \emph{found}, not what a human confirmed, a limit we return to in Chapter~\ref{ch:risks}.
+
+\textbf{Less listening for the same calls.} Hearing the 608~calls in full takes 22.5~hours. CallGuard flags the 357~mismatches and doubts. Figure~\ref{fig:triage} shows what remains if the manager hears only these calls, then only the key passage when the tool can locate it, with ten seconds of context on each side. The last bar includes a full listening of the 116~flagged calls whose passage was not found.
+
+\begin{figure}[htb]\centering
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.72\textwidth,height=4.6cm,xmin=0,xmax=31,bar width=13pt,
+  symbolic y coords={{Key passages},{Flagged calls in full},{All calls in full}},ytick=data,
+  axis lines=left,axis line style={gray!60},xtick=\empty,x axis line style={draw=none},tick style={draw=none},
+  tick label style={font=\small},enlarge y limits=0.28,nodes near coords,every node near coord/.append style={font=\small,black,anchor=west,xshift=2pt},
+  point meta=explicit symbolic]
+\addplot[fill=serieA!75,draw=none] coordinates {(5.95,{Key passages})[{5.9 h (74\% less)}] (14.16,{Flagged calls in full})[{14.2 h (37\% less)}] (22.47,{All calls in full})[22.5 h]};
+\end{axis}
+\end{tikzpicture}
+\caption{Listening time for the 608 calls of the prototype [M]}\label{fig:triage}
+\end{figure}
+
+\textbf{Errors that matter to the business.} Table~\ref{tab:found} lists the disagreements with the strongest consequences.
+
+\begin{table}[htb]\small
+\caption{What the tool found in 608 calls, before human confirmation [M]}\label{tab:found}
+\begin{tabularx}{\textwidth}{|L|r|L|}
+\hline
+\head \textbf{Situation} & \textbf{Calls} & \textbf{What is at stake}\\\hline
+Call-back or follow-up tag that looks unfounded & 89 & Agent time wasted on useless calls\\\hline
+Interested prospect behind a lower tag & 31 & Lost sales, including 10~possible appointments\\\hline
+\enquote{Do not call again} heard, but tagged as something else & 12 of 14 & A refusal that is not respected\\\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Simple cases settled without AI.} The rules settled their \VPartRegles\% of the calls in 0.02~seconds each, against 7.9~seconds for a language model (medians). No model is paid for these calls, and the reason can be explained in one sentence.
+
+\section{More control for a similar cost}
+\label{sec:scale}
+Table~\ref{tab:scale} compares one year of picking with one year of CallGuard at full scale.
+
+\begin{table}[htb]\small
+\caption{Yearly cost and capacity, before and after [A]}\label{tab:scale}
+\begin{tabularx}{\textwidth}{|L|r|r|}
+\hline
+\head \textbf{Measure} & \textbf{Picking} & \textbf{CallGuard}\\\hline
+Manager time spent on control & \VCoutPickingAn~TND & \VCoutRevuesAn~TND\\\hline
+Running the platform & -- & \VRun~TND\\\hline
+Investment, spread over three years & -- & \VAmortAn~TND\\\hline
+\textbf{Total per year} & \textbf{\VCoutPickingAn~TND} & \textbf{\VCoutCibleAn~TND}\\\hline
+Calls checked on content, per day & \VEcoutesJour & \num{5000}\\\hline
+\textbf{Cost of one content check} & \textbf{\VCoutEcoute~TND} & \textbf{\VCoutControleCible~TND}\\\hline
+\end{tabularx}
+\end{table}
+
+\begin{key}
+For a slightly lower yearly cost, the company would check the content of \textbf{\VFacteurCouv~times more calls}, and each check would cost \textbf{\VFacteurCout~times less}.
+\end{key}
+
+An AI check is not equal to a human one, which is why level~3 exists. The gain comes from using people only where they are needed. It also holds when activity grows: doubling manual picking would cost another \VCoutPickingAn~TND a year, while doubling the AI checks would add about \VCoutLlmAn~TND of model fees, as long as computing capacity follows. This is the industrialisation of service described in Section~\ref{sec:digital}.
+
+\section{Return on investment}
+\label{sec:roi}
+Table~\ref{tab:budget} gives the cost of the project. Quotes from suppliers have to confirm it.
+
+\begin{table}[htb]\small
+\caption{Budget of the project, in TND [A]}\label{tab:budget}
+\begin{tabularx}{\textwidth}{|L|r|L|r|}
+\hline
+\head \textbf{To build (once)} & & \textbf{To run (each year)} & \\\hline
+Team for 12~weeks & \VCoutEquipe & Maintenance & \num{27000}\\\hline
+Server with a graphics card & \num{25000} & Reference set & \num{14400}\\\hline
+Legal advice & \num{8000} & Hosting and backup & \num{6000}\\\hline
+Training & \num{6000} & AI models & \num{6000}\\\hline
+Reserve (20\%) & \VCoutAleas & Yearly compliance review & \num{4000}\\\hline
+\textbf{Total} & \textbf{\VCapex} & \textbf{Total} & \textbf{\VRun}\\\hline
+\end{tabularx}
+\end{table}
+
+Two gains are counted: fewer costly errors, taken from the yearly loss estimated in Section~\ref{sec:cost}, and manager time that is really used for something else. Table~\ref{tab:roi} tests three scenarios. No job cut is assumed in any of them.
+
+\begin{table}[htb]\small
+\caption{Three scenarios, in TND [A]}\label{tab:roi}
+\begin{tabularx}{\textwidth}{|L|r|r|r|}
+\hline
+\head & \textbf{Cautious} & \textbf{Central} & \textbf{Favourable}\\\hline
+Drop in costly errors & 5\% & 20\% & 35\%\\\hline
+Freed time really reused & 30\% & 60\% & 90\%\\\hline
+Investment & \VPrudentInvest & \VCentralInvest & \VFavorableInvest\\\hline
+Gain from errors avoided, per year & \VPrudentGainErreurs & \VCentralGainErreurs & \VFavorableGainErreurs\\\hline
+Gain from time reused, per year & \VPrudentGainTemps & \VCentralGainTemps & \VFavorableGainTemps\\\hline
+\textbf{Yearly result} & \textbf{\VPrudentNet} & \textbf{\VCentralNet} & \textbf{\VFavorableNet}\\\hline
+\textbf{Investment paid back after} & \textbf{never} & \textbf{\VCentralRetour~months} & \textbf{\VFavorableRetour~months}\\\hline
+Net present value over three years & \VPrudentVan & \VCentralVan & \VFavorableVan\\\hline
+\end{tabularx}
+\end{table}
+
+The first year counts only half of the gains, because habits take time to change. The cautious scenario also makes the project 30\% more expensive to build, and future amounts are discounted at 10\% a year. All calculations are kept in one script, so Tricom can replace any assumption with its real value. Figure~\ref{fig:roi} shows the balance over three years.
+
+\begin{figure}[htb]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth,height=6.2cm,xmin=0,xmax=3,ymin=-180,ymax=420,
+  xtick={0,1,2,3},xticklabels={Go-live,Year 1,Year 2,Year 3},
+  ylabel={Balance (thousand TND)},ylabel style={font=\small},tick label style={font=\small},
+  axis lines=left,axis line style={gray!60},tick style={gray!60},ymajorgrids,grid style={gray!18},clip=false]
+\addplot[gray!70,thin,forget plot] coordinates {(0,0) (3,0)};
+\addplot[serieA,line width=1.4pt,mark=*,mark size=2pt] coordinates {\CourbeCentral};
+\addplot[serieB,line width=1.4pt,mark=square*,mark size=2pt] coordinates {\CourbePrudent};
+\addplot[serieC,line width=1.4pt,mark=triangle*,mark size=2.6pt] coordinates {\CourbeFavorable};
+\node[anchor=west,font=\small] at (axis cs:3.04,374) {Favourable};
+\node[anchor=west,font=\small] at (axis cs:3.04,130) {Central};
+\node[anchor=west,font=\small] at (axis cs:3.04,-137) {Cautious};
+\end{axis}
+\end{tikzpicture}
+\caption{Two scenarios out of three pay back within two years}\label{fig:roi}
+\end{figure}
+
+The result depends mostly on one number: the drop in costly errors. With the time reuse of the central scenario, \textbf{a drop of \VSeuilVan\% is enough to balance the project over three years}. This threshold is used later as a condition for going further.
+
+\section{Impact on people, and how it will be measured}
+\label{sec:kpi}
+Money is only one part of the impact. The agent gains most in fairness. About \VTailleAgent~random checks are needed to know an agent's error rate to within 5~points. At today's pace this takes \VMoisJugerAvant~months. If the new checks were random and shared equally, it would take~\VMoisJugerApres. Table~\ref{tab:kpi} gives each group an indicator, with today's value and a target to be verified during the pilot.
+
+\begin{table}[htb]\small
+\caption{Impact indicators: today and target}\label{tab:kpi}
+\begin{tabularx}{\textwidth}{|P{2.6cm}|L|P{2.8cm}|P{2.8cm}|}
+\hline
+\head \textbf{Who gains} & \textbf{Indicator} & \textbf{Today} & \textbf{Target}\\\hline
+Company & Drop in costly errors & Not measured & $\geq$ \VSeuilVan\%\\\hline
+Company & Calls checked on content & \VCouvManuelle\% & \VCouvIA\%\\\hline
+Manager & Time spent on control & 1 h 30 a day & 1 h a day\\\hline
+Agent & Checks behind an evaluation & \VEcoutesAgentMois{} a month & \VAuditsAgentMois{} a month\\\hline
+Agent & Answer to a contested decision & No process & Within 5 days\\\hline
+Person called & Refusals checked one by one & Not measured & 100\% of those heard\\\hline
+Everyone & Decisions with a trace & Not measured & 100\%\\\hline
+\end{tabularx}
+\end{table}
+
+CallGuard can therefore bring a clear improvement, but these figures hold only if the tool is right, accepted and lawful. A wrong accusation or a data leak would cost more than the time saved. The next chapter looks at these risks and at the way each one is kept under control.

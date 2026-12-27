@@ -1,0 +1,185 @@
+\chapter{The Risks: Governing the Tool}
+\label{ch:risks}
+
+The impact described in Chapter~\ref{ch:impact} comes with a responsibility. CallGuard listens to people, stores their words and comments on their work. This chapter explains who governs the tool, lists the risks, and shows how each one is reduced. The method follows two references: ISO~31000 for risk management \cite{iso31000}, and the NIST framework for risks linked to artificial intelligence \cite{nistairmf}.
+
+\section{A simple method, repeated at each sprint}
+Each risk follows the loop in Figure~\ref{fig:loop}. The loop is run again at the end of every sprint, because a control that looks good on paper may fail in practice.
+
+\fig[\textwidth]{diagrams/09-risk-loop}{How each risk is managed}{fig:loop}
+
+Likelihood and impact are both scored from 1 (low) to 3 (high). Their product gives the level: \colorbox{low}{1 to 3 is low}, \colorbox{mid}{4 to 6 needs a control}, and \colorbox{high}{9 blocks the pilot}. The scores are the author's assessment, based on the code and the database of the prototype. The company has to review them with its data protection lead.
+
+\section{Who decides what}
+\label{sec:roles}
+A control works only if someone answers for it. Figure~\ref{fig:lines} adapts the Three Lines Model of the Institute of Internal Auditors \cite{iiathreelines}: those who act, those who watch, and those who check are different people.
+
+\fig[0.9\textwidth]{diagrams/10-lines-of-control}{Who controls CallGuard}{fig:lines}
+
+Table~\ref{tab:raci} turns this into decision rights. One role decides on each subject. In particular, the administrator runs the tool but does not judge calls, and managers judge calls but do not set the thresholds that produce their results.
+
+\begin{table}[htb]\small
+\caption{Decision rights (D: decides, A: acts, C: consulted, I: informed)}\label{tab:raci}
+\begin{tabularx}{\textwidth}{|L|c|c|c|c|c|}
+\hline
+\head \textbf{Subject} & \textbf{Management} & \textbf{Manager} & \textbf{Admin.} & \textbf{Data lead} & \textbf{Agent}\\\hline
+Final tag of a call & I & D & -- & -- & C\\\hline
+Tag definitions and thresholds & D & C & A & C & C\\\hline
+How long data is kept & D & I & A & C & I\\\hline
+Choice of AI provider & D & I & A & C & I\\\hline
+Access to the managers' activity log & I & I & A & D & --\\\hline
+Go or no-go for the pilot & D & C & C & C & I\\\hline
+\end{tabularx}
+\end{table}
+
+\section{The risk register}
+\label{sec:register}
+Table~\ref{tab:register} lists fourteen risks. \emph{Now} is the level with the prototype as it is, and \emph{Target} the level expected once the three sprints are finished. The last column shows which sprint does the work.
+
+{\small
+\begin{xltabular}{\textwidth}{|c|P{4.1cm}|c|L|c|c|}
+\caption{Risk register (likelihood $\times$ impact)}\label{tab:register}\\
+\hline\head \textbf{No.} & \textbf{Risk} & \textbf{Now} & \textbf{Main answer} & \textbf{Target} & \textbf{Sprint}\\\hline\endfirsthead
+\hline\head \textbf{No.} & \textbf{Risk} & \textbf{Now} & \textbf{Main answer} & \textbf{Target} & \textbf{Sprint}\\\hline\endhead
+R1 & An agent is wrongly or unfairly accused & \hi{3$\times$3} & AI that ignores the tag, measured quality, human decision, right to reply & \me{2$\times$2} & 2, 3\\\hline
+R2 & Personal data leaves the company & \hi{3$\times$3} & Speech processed on site, masked text, contract with providers & \lo{1$\times$3} & 2\\\hline
+R3 & Voiceprints are kept without a legal basis & \hi{3$\times$3} & Storage switched off, existing prints erased & \lo{1$\times$3} & 2\\\hline
+R4 & Data is kept too long or not really erased & \hi{3$\times$3} & Time limits and a real, recorded purge & \lo{1$\times$3} & 3\\\hline
+R5 & A \enquote{do not call again} request is missed & \hi{3$\times$3} & Separate alert, never counted as correct & \lo{1$\times$3} & 1\\\hline
+R6 & Someone sees calls they should not & \me{2$\times$3} & Access limited to assigned agents by default & \lo{1$\times$3} & 1\\\hline
+R7 & No backup, or one person holds all the knowledge & \me{2$\times$3} & Tested backups, documentation, second maintainer & \lo{1$\times$3} & 1\\\hline
+R8 & Managers approve the AI without thinking & \me{2$\times$3} & Some calls reviewed without seeing the AI answer & \me{2$\times$2} & 3\\\hline
+R9 & The record of decisions is changed or lost & \me{2$\times$3} & Records that only grow, linked by hashes & \lo{1$\times$3} & 3\\\hline
+R10 & The project does not pay back & \me{2$\times$3} & Pilot with a threshold, stop if it is missed & \me{2$\times$2} & 3\\\hline
+R11 & Too many alerts for the managers & \me{3$\times$2} & List sorted by severity and limited to capacity & \lo{1$\times$2} & 3\\\hline
+R12 & An AI provider fails or becomes expensive & \me{3$\times$2} & Quotas reserved in advance, several providers & \lo{2$\times$1} & 2\\\hline
+R13 & Managers feel watched & \me{2$\times$2} & Fewer traces, clear notice, no individual ranking & \lo{1$\times$2} & 3\\\hline
+R14 & A call is lost or counted twice & \me{2$\times$2} & Hash of the file and of the sound, safe restart & \lo{1$\times$2} & 1\\\hline
+\end{xltabular}}
+
+Figure~\ref{fig:heat} shows the same register as a map. Five risks sit in the red corner today. The plan is to have none left there, and only three that still need regular attention.
+
+\begin{figure}[htb]\centering
+\newcommand{\cellt}[4]{\fill[#3] (#1-1,#2-1) rectangle (#1,#2);\draw[white,line width=1.2pt] (#1-1,#2-1) rectangle (#1,#2);\node[font=\footnotesize\bfseries,align=center] at (#1-0.5,#2-0.5) {#4};}
+\newcommand{\axesheat}[1]{\foreach \i in {1,2,3}{\node[font=\footnotesize] at (\i-0.5,-0.18) {\i};\node[font=\footnotesize] at (-0.12,\i-0.5) {\i};}
+\node[font=\footnotesize] at (1.5,-0.5) {Impact};\node[font=\footnotesize,rotate=90] at (-0.4,1.5) {Likelihood};\node[font=\small\bfseries] at (1.5,3.25) {#1};}
+\begin{tikzpicture}[x=2.15cm,y=1.25cm]
+\cellt{1}{1}{low}{}\cellt{2}{1}{low}{}\cellt{3}{1}{low}{}
+\cellt{1}{2}{low}{}\cellt{2}{2}{mid}{R13 R14}\cellt{3}{2}{mid}{R6 R7 R8\\R9 R10}
+\cellt{1}{3}{low}{}\cellt{2}{3}{mid}{R11 R12}\cellt{3}{3}{high}{R1 R2 R3\\R4 R5}
+\axesheat{Now (prototype)}
+\begin{scope}[xshift=8cm]
+\cellt{1}{1}{low}{}\cellt{2}{1}{low}{R11 R13\\R14}\cellt{3}{1}{low}{R2 R3 R4 R5\\R6 R7 R9}
+\cellt{1}{2}{low}{R12}\cellt{2}{2}{mid}{R1 R8 R10}\cellt{3}{2}{mid}{}
+\cellt{1}{3}{low}{}\cellt{2}{3}{mid}{}\cellt{3}{3}{high}{}
+\axesheat{Target (after Sprint 3)}
+\end{scope}
+\end{tikzpicture}
+\caption{The risks before and after the planned controls}\label{fig:heat}
+\end{figure}
+
+\section{The five risks that block the pilot}
+\label{sec:critical}
+These five deserve more than a line in a table. For each one, the prototype gives a concrete fact, and this fact leads to the answer. The other nine are treated in the sprint that handles them.
+
+\subsection{R1: a wrong or unfair accusation}
+The tool disagrees with the agent in 313~calls out of~608\M. This is \textbf{not} an error rate for the agents. Some tags are close to each other, the calls were not chosen at random, and the AI can be wrong. Its own confidence does not help: it averages 92\% for mismatches and 93\% for matches, so it cannot tell a safe answer from a doubtful one.
+
+Several safeguards already work. The model never sees the agent's tag, which avoids the anchoring effect of Figure~\ref{fig:anchor}. It may answer \enquote{undetermined}. When its answer contradicts the agent but the expected words are missing from the call, the case becomes a doubt instead of an accusation. The agent's name and past results are not sent either, since they can bias the judgement (Section~\ref{sec:market}). What is missing is proof. The project will build a reference set of 400~calls tagged by two people, publish the quality of the tool, and compare it between teams. Below 30~audits, no rate will be shown for an agent. Today 68~of the 73~agents in the database are under that limit.
+
+\subsection{R2: personal data leaving the company}
+Names, phone numbers and addresses are hidden before a text is sent to an AI provider, and all 524~audits made by a model used this protection\M. Masking is not perfect, since a name said without any introduction can remain. The voice itself cannot be masked, and \textbf{211~recordings were sent in full to an outside transcription service} during the tests. In the target, speech is processed only on the company's servers, and providers receive masked text under a contract.
+
+\subsection{R3: voiceprints}
+To recognise who is speaking, the prototype stores a mathematical print of voices. It holds 400~records, and \textbf{each one also contains the voice of the person called}. Copies remain in the transcript files even after a call is deleted. A voiceprint used to identify someone is biometric data, which the GDPR protects more strictly (Article~9), and the CNIL frames biometrics at work very closely \cite{cnilbio}. The answer is to do without them. Storage will be switched off, existing prints erased, and the agent recognised by words, such as the way agents introduce themselves at the start of the call.
+
+\subsection{R4: data kept too long}
+Only technical logs have a time limit today. Deleting a call moves the recording to a hidden folder, and its transcript stays on the disk. This protects against a mistake, but it is not what a person expects when asking for their data to be erased. Table~\ref{tab:retention} sets the limits for the target. They stay within the CNIL guidance of six months for recordings and one year for evaluation documents \cite{cnilecoute}.
+
+\begin{table}[htb]\small
+\caption{How long each type of data is kept}\label{tab:retention}
+\begin{tabularx}{\textwidth}{|L|P{3.6cm}|L|}
+\hline
+\head \textbf{Data} & \textbf{Limit} & \textbf{Reason}\\\hline
+Recording not chosen for audit & 7~days & No use after sorting\\\hline
+Recording of an audited call & 6~months & Evidence if the decision is contested\\\hline
+Transcript, audit and review & 12~months & Evaluation document\\\hline
+Activity log of managers & 90~days & Security (already in place)\\\hline
+Voiceprints & Not kept & See R3\\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{R5: a missed \enquote{do not call again}}
+This risk was found while preparing this report. The tool heard 14~requests not to be called again, and in 12~of them the agent had chosen another tag. \textbf{Nine of these 12~calls were still counted as correct}, because the configuration treats this request as equal to a reasoned refusal\M. The sales meaning is close, but the legal meaning is not: a person who objects to being called must be respected (GDPR, Article~21). The two tags will be separated, and each request will create its own alert.
+
+This example shows why governance matters. The code did exactly what it was told. The mistake was in a business rule that nobody had reviewed from a legal point of view.
+
+\section{The legal frame}
+Tricom works in Tunisia and calls businesses in France, so two sets of rules meet. The hosting place also matters and must be confirmed \acompleter{country of the servers}. In addition, Tricom probably acts on behalf of its client when it makes the calls, but on its own behalf when it evaluates its agents, and these two roles do not carry the same duties. Table~\ref{tab:law} lists the texts that apply or may apply. It is a working analysis and does not replace the opinion of a lawyer.
+
+\begin{table}[htb]\small
+\caption{Main legal texts and what they require}\label{tab:law}
+\begin{tabularx}{\textwidth}{|P{4.4cm}|L|}
+\hline
+\head \textbf{Text} & \textbf{What CallGuard must do}\\\hline
+GDPR \cite{gdpr} & Inform people, limit data, secure it, and write an impact assessment (DPIA) before the pilot. No decision about an agent made only by a machine (Article~22). Protect data sent from France to Tunisia, for example with standard contractual clauses (Chapter~V)\\\hline
+European AI Act \cite{aiacten,omnibusen} & Prepare for the high-risk rules on tools that evaluate workers, due from 2~December~2027: risk management, logs, human oversight\\\hline
+Tunisian law 2004-63 \cite{loi2004} & For processing in Tunisia, file with the INPDP and ask for permission before sending data abroad\\\hline
+French rules on sales calls \cite{cnilprospection} & Respect objections, and remove private individuals reached by mistake\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Bringing people along}
+\label{sec:change}
+Rules do not work if people reject the tool. Section~\ref{sec:people} gave the three conditions of acceptance: a clear purpose, openness and the chance to respond. The purpose is therefore limited to \textbf{checking tags and helping agents improve}. A charter, written with managers and agents, forbids:
+\begin{itemize}
+  \item public ranking of agents;
+  \item scoring emotions, accent or personality;
+  \item any sanction based on an alert that no human confirmed;
+  \item using the managers' activity log to measure their productivity.
+\end{itemize}
+
+Four actions support the change, following the ADKAR model \cite{hiatt2006adkar}: explain the limits of picking (weeks 1--2), write the charter together (weeks 3--6), train each manager for four hours on anonymous cases (weeks 9--11), then name one contact person per team during the pilot.
+
+\section{From risks to a delivery plan}
+\label{sec:plan}
+Each sprint now has a clear reason to exist: it delivers part of the service and removes part of the risk. Table~\ref{tab:plan} gives the overall backlog, and Figure~\ref{fig:roadmap} the calendar.
+
+\begin{table}[htb]\small
+\caption{Product backlog by theme}\label{tab:plan}
+\begin{tabularx}{\textwidth}{|P{1.7cm}|L|P{3.6cm}|c|c|}
+\hline
+\head \textbf{Sprint} & \textbf{What it brings to the service} & \textbf{Risks reduced} & \textbf{Weeks} & \textbf{Points}\\\hline
+\cellcolor{sprint1}Sprint 1 & Every call is checked once, with rules that everyone can read & R5, R6, R7, R14 & 1--4 & 46\\\hline
+\cellcolor{sprint2}Sprint 2 & The content of a sample is audited on site, with measured quality & R1, R2, R3, R12 & 5--8 & 47\\\hline
+\cellcolor{sprint3}Sprint 3 & Managers decide, agents can reply, management chooses go or no-go & R1, R4, R8, R9, R10, R11, R13 & 9--12 & 41\\\hline
+\end{tabularx}
+\end{table}
+
+\fig[\textwidth]{diagrams/06-feuille-de-route}{Calendar of the project (start date to be confirmed)}{fig:roadmap}
+
+Figure~\ref{fig:burn} shows the expected effect on the register. Each sprint moves risks out of the red zone, and the total score falls from 95 to~41.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.72cm,y=0.95cm]
+\newcommand{\brow}[6]{% y, label, red, amber, green, total
+  \node[anchor=east,font=\sffamily\footnotesize] at (-0.2,#1) {#2};
+  \ifnum#3>0\fill[high!85!red] (0,#1-0.3) rectangle (#3,#1+0.3);\node[font=\sffamily\footnotesize\bfseries] at (#3/2,#1) {#3};\fi
+  \fill[mid!90!orange] (#3,#1-0.3) rectangle (#3+#4,#1+0.3);\node[font=\sffamily\footnotesize\bfseries] at (#3+#4/2,#1) {#4};
+  \ifnum#5>0\fill[low!88!green] (#3+#4,#1-0.3) rectangle (14,#1+0.3);\node[font=\sffamily\footnotesize\bfseries] at (14-#5/2,#1) {#5};\fi
+  \ifnum#3>0\draw[white,line width=1.4pt] (#3,#1-0.3)--(#3,#1+0.3);\fi
+  \draw[white,line width=1.4pt] (#3+#4,#1-0.3)--(#3+#4,#1+0.3);
+  \node[anchor=west,font=\sffamily\footnotesize] at (14.25,#1) {#6};}
+\brow{0}{Today}{5}{9}{0}{95}
+\brow{-0.85}{After Sprint 1}{4}{6}{4}{81}
+\brow{-1.7}{After Sprint 2}{1}{6}{7}{62}
+\brow{-2.55}{After Sprint 3}{0}{3}{11}{41}
+\node[anchor=west,font=\sffamily\footnotesize\bfseries] at (14.1,0.72) {Total score};
+\foreach \x/\c/\t in {0/high!85!red/Blocks the pilot,4.4/mid!90!orange/Needs a control,8.8/low!88!green/Low}{\fill[\c] (\x,0.57) rectangle (\x+0.4,0.87);\node[anchor=west,font=\sffamily\footnotesize] at (\x+0.5,0.72) {\t};}
+\end{tikzpicture}
+\caption{The fourteen risks after each sprint (expected levels)}\label{fig:burn}
+\end{figure}
+
+The project follows Scrum \cite{schwaber2020scrum} with a small team: one full-time developer, a half-time data specialist, and part-time support for business ownership (20\%), testing (40\%) and data protection (10\%)\Hy. Points measure relative effort and will be revised after each sprint. A story is finished when its acceptance conditions are checked by the business owner, its tests pass for both roles, and no real personal data appears in tests or logs.
+
+The business side is now complete: we know what to improve, what it is worth and what could go wrong. The next three chapters build the answer, one sprint at a time. All three follow the same order: goal and backlog, process, architecture, design, risks, then evaluation and limits.

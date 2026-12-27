@@ -1,0 +1,29 @@
+%%{init: {"sequence": {"wrapPadding": 14, "boxMargin": 9}, "themeCSS": ".messageText, .loopText, .loopText tspan {paint-order: stroke; stroke: #FFFFFF !important; stroke-width: 4px !important;} .messageText {transform: translateY(-3px);} .sequenceNumber {font-size: 14px !important;}"}}%%
+sequenceDiagram
+    autonumber
+    participant O as Scheduler
+    participant T as Speech
+    participant R as Rules
+    participant Q as Quotas
+    participant L as Model
+    participant B as SQLite
+    O->>T: usable call
+    Note over T: words, voices,<br/>agent known by greeting
+    T->>B: transcript and roles
+    O->>R: transcript + agent tag
+    alt a rule decides
+        R->>B: audit by rule, no quota used
+    else undecided and picked by the sample
+        O->>Q: reserve tokens and request
+        alt quota available
+            Q-->>O: slot granted
+            O->>L: masked text, without the tag
+            L-->>O: code, confidence, evidence (JSON)
+            O->>Q: settle the real cost
+            Note over O: compare<br/>with the tag
+            O->>B: MATCH, MISMATCH or REVIEW
+        else quota used up
+            Q-->>O: time until quota reopens
+            O->>B: call postponed, nothing is lost
+        end
+    end

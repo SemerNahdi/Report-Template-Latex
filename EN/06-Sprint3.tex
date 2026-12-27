@@ -1,0 +1,204 @@
+\chapter{Sprint 3: The Human Decision}
+\label{ch:s3}
+\colorlet{entete}{sprint3}
+
+The first two sprints prepare a file: a call, a proposal and its evidence. This last sprint gives it to the manager, lets the agent respond, and gives management what it needs to choose between go and no-go. Digital governance becomes visible here, because each rule from Chapter~\ref{ch:risks} turns into a screen or a limit.
+
+\section{Goal and backlog}
+\begin{goal}{3}
+a manager handles the daily list from start to finish, every decision can be proven, and management has the measures it needs to accept or refuse a pilot.
+\end{goal}
+
+Table~\ref{tab:s3} lists the last stories of the project.
+
+{\small
+\begin{xltabular}{\textwidth}{|c|L|L|c|c|c|}
+\caption{Sprint 3 backlog (weeks 9 to 12, 41 points)}\label{tab:s3}\\
+\hline\head \textbf{No.} & \textbf{User story} & \textbf{Accepted when} & \textbf{Prio.} & \textbf{Pts} & \textbf{Start}\\\hline\endfirsthead
+\hline\head \textbf{No.} & \textbf{User story} & \textbf{Accepted when} & \textbf{Prio.} & \textbf{Pts} & \textbf{Start}\\\hline\endhead
+3.1 & As a manager, I approve or correct in a few seconds & Half of 100~reviews take 2~min~30 or less & M & 5 & done\\\hline
+3.2 & As a manager, I play the key passage at once & It starts in less than half a second & M & 3 & done\\\hline
+3.3 & As a manager, I see the most serious calls first & The list never exceeds the daily capacity, and 10\% of calls hide the AI answer & M & 5 & part\\\hline
+3.4 & As an agent, I can reply to a correction & The manager answers within 5~working days & S & 5 & new\\\hline
+3.5 & As an auditor, I find each decision, its author and its date & Any change to a past decision is refused or detected & M & 5 & part\\\hline
+3.6 & As a manager, I follow my agents fairly & No rate is shown under 30~audits, and the margin is always shown & M & 5 & part\\\hline
+3.7 & As a data protection lead, I enforce the time limits & Expired data is really erased, and the purge is recorded & M & 5 & part\\\hline
+3.8 & As an administrator, I watch the system & An alert comes before a quota or the disk is full & S & 3 & part\\\hline
+3.9 & As management, I decide on known thresholds & The full file is ready five days before the meeting & M & 5 & new\\\hline
+\end{xltabular}}
+
+\needspace{9\baselineskip}
+\section{Process: one screen to decide}
+\label{sec:review}
+The last two steps belong to people.
+
+\steps{3}
+
+The manager starts from the list in Figure~\ref{fig:queue}. Each line shows the agent's tag, the proposed one, and the type of mismatch: \enquote{survendu} when the tag is too positive, \enquote{enterré} when a good prospect is hidden behind a refusal.
+
+\screen[0.84\textwidth]{calls-queue-mismatch.png}{List of mismatches, with the type of error}{fig:queue}
+
+Opening a line leads to the page in Figure~\ref{fig:detail}. Here the agent wrote \enquote{not interested}, but the person said \enquote{Tuesday at two o'clock, agreed}. The sentence is highlighted, one click plays it, and two buttons are enough to approve or correct. Without the tool, this appointment could be lost.
+
+\screen[0.84\textwidth]{call-detail.png}{One call: proposal and evidence on the left, transcript and player on the right}{fig:detail}
+
+Figure~\ref{fig:s3sq} shows what happens when the manager clicks. The server, not the browser, records the decision, so it cannot be forgotten or invented. The AI's answer is kept next to the human one, and comparing the two over time shows how good the tool really is.
+
+\fig[0.8\textwidth]{diagrams/s3-sequence}{Sprint 3: review of a call by a manager}{fig:s3sq}
+
+A decision is never final by accident. Figure~\ref{fig:states} shows the states of a call. If a new audit disagrees with an earlier human decision, the call returns to the manager instead of being changed in silence.
+
+\begin{figure}[htb]\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}
+\tikzset{st/.style={bx,minimum width=2.5cm,minimum height=0.95cm},lb/.style={font=\sffamily\scriptsize,fill=white,inner sep=1.5pt,align=center}}
+\node[st,fill=white] (r) at (0,0) {Registered};
+\node[st,fill=white] (t) at (4,0) {Transcribed};
+\node[st,fill=white] (a) at (8,0) {Audited\\(rule or AI)};
+\node[bg,minimum width=2.5cm,minimum height=0.95cm] (d) at (0,-2) {Duplicate};
+\node[bg,minimum width=2.5cm,minimum height=0.95cm] (p) at (6,-2) {Postponed};
+\node[st,fill=low] (v) at (12.6,1) {Approved};
+\node[st,fill=low] (c) at (12.6,-1) {Corrected};
+\node[st,fill=mid] (w) at (17.2,0) {To review again};
+\draw[ar] (r)--(t);\draw[ar] (t)--(a);
+\draw[ar] (r)--node[lb]{same hash}(d);
+\draw[ar] (t.south)|-node[lb,pos=0.28]{quota used up}(p.west);\draw[ar] (p.east)-|node[lb,pos=0.72]{quota restored}(a.south);
+\draw[ar] (a.east)--node[lb]{manager}(v.west);\draw[ar] (a.east)--node[lb]{manager}(c.west);
+\draw[ar] (v.east)--node[lb,above=3pt]{new audit disagrees}(w.north west);\draw[ar] (c.east)--node[lb,below=3pt]{new audit disagrees}(w.south west);
+\draw[ar] (w.south)--(17.2,-2)--node[lb,pos=0.5]{the manager decides again}(12.6,-2)--(c.south);
+\end{tikzpicture}}
+\caption{States of a call and of its review}\label{fig:states}
+\end{figure}
+
+\section{Architecture: the screens and the record}
+\label{sec:archi3}
+Figure~\ref{fig:archi3} completes the system with the screens and with the two parts that protect the evidence: a record that cannot be changed unseen, and a purge.
+
+\archi{3}{Architecture after Sprint 3 (blue: added now, grey: already there)}{fig:archi3}
+
+The interface is built with Next.js and TypeScript, which find many errors before release. It was designed for people who use it for hours, as Table~\ref{tab:ui} explains.
+
+\begin{table}[htb]\small
+\caption{Sprint 3: interface choices}\label{tab:ui}
+\begin{tabularx}{\textwidth}{|P{3.2cm}|L|L|}
+\hline
+\head \textbf{Choice} & \textbf{How} & \textbf{Benefit for the manager}\\\hline
+Clear status & Word, icon and colour together & Readable without seeing colours\\\hline
+Aligned numbers & \texttt{tabular-nums} & Columns can be compared at a glance\\\hline
+One movement style & \texttt{cubic-bezier(0.22, 1, 0.36, 1)} & Quick start, soft stop, no distraction\\\hline
+Smooth audio cursor & Redrawn at every frame (\texttt{requestAnimationFrame}) & Moves to a precise word without a jump\\\hline
+Panels by role & Checked on the page and by the server & Each person sees only what is useful\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Design}
+Figure~\ref{fig:s3uc} adds two people: the agent, who can now reply, and the data protection lead, who has real functions and not only an advisory role. In Figure~\ref{fig:s3cl}, the classes marked \enquote{to be built} are the ones that make the time limits real.
+
+\usecase[0.94\textwidth]{s3}{Sprint 3: use cases}{fig:s3uc}
+
+\fig[0.7\textwidth]{diagrams/s3-classes}{Sprint 3: main classes}{fig:s3cl}
+
+\FloatBarrier
+\section{Risks: from cause to solution}
+Seven risks end in this sprint. Most of them concern people rather than machines. Table~\ref{tab:s3r} follows the same reading as before.
+
+{\small
+\begin{xltabular}{\textwidth}{|P{2.3cm}|c|L|L|L|}
+\caption{Sprint 3: how seven risks are solved}\label{tab:s3r}\\
+\hline\head \textbf{Risk} & \textbf{Score} & \textbf{Cause} & \textbf{Solution} & \textbf{Proof}\\\hline\endfirsthead
+\hline\head \textbf{Risk} & \textbf{Score} & \textbf{Cause} & \textbf{Solution} & \textbf{Proof}\\\hline\endhead
+R1 Unfair accusation & \me{6} $\to$ \me{4} & An agent cannot answer, and is judged on a few calls & Right to reply, no rate under 30~audits & Replies answered in 5~days\\\hline
+R4 Data kept too long & \hi{9} $\to$ \lo{3} & Deleting a call hides it but keeps the files & Real purge of audio, text and copies & A purged call cannot be found, even in a restored backup\\\hline
+R8 Blind approval & \me{6} $\to$ \me{4} & The AI's answer is shown before the decision & 10\% of reviews without the AI's answer & Agreement rates compared\\\hline
+R9 Lost record & \me{6} $\to$ \lo{3} & Deleting a call also deletes its history & Linked records (hash chain), separate record of deletions & A test change is detected\\\hline
+R10 No return & \me{6} $\to$ \me{4} & The gains are estimates & Pilot with a control group and a stop threshold & Costly errors down by \VSeuilVan\%\\\hline
+R11 Too many alerts & \me{6} $\to$ \lo{2} & 59\% of the audited calls are flagged & List sorted by severity and limited to capacity & List finished on 9~days out of~10\\\hline
+R13 Managers watched & \me{4} $\to$ \lo{2} & Every click is recorded & Fewer traces, visible notice & Charter signed\\\hline
+\end{xltabular}}
+
+\subsection{Keeping the human awake (R8 and R11)}
+\label{sec:awake}
+A human in the loop is a real safeguard only if that person thinks. Section~\ref{sec:people} explained why trust and time pressure lower attention. One call in ten will therefore hide the AI's answer until the manager has chosen. If managers agree with the AI much more often when they can see its answer, the approval is becoming automatic.
+
+The number of alerts matters just as much. In the prototype, 59\% of calls are flagged\M. At this rate, \num{5000}~audits would create close to \num{2950}~cases a day, for a capacity of~\VRevuesJour. The list is therefore sorted by severity, limited to what the team can handle, and what is left out is counted and reported to management.
+
+\subsection{Fair to agents, fair to managers (R1 and R13)}
+\label{sec:fair}
+Figure~\ref{fig:agent} shows the current page of an agent. It is clear, but it also shows the problem raised in Section~\ref{sec:sample}: this person gets a score of~11\% from only nine audits. In the target, no rate appears under 30~audits, the margin of error is displayed, and only errors confirmed by a manager count.
+
+\screen[0.8\textwidth]{agent-page.png}{An agent's page in the prototype, before the fairness rules}{fig:agent}
+
+The agent also gets a voice. Each correction is visible to the person concerned, who can reply, and the manager must answer within five working days.
+
+The managers are also observed (R13). The prototype records their sessions, the pages they open and the calls they play, for 90~days. This is useful to prove who accessed a recording, but a click does not measure work. The target keeps only access and decisions under a name, shows a notice to the managers, and also records what administrators consult. Neither the notice nor the record of administrators exists today.
+
+\subsection{The register closed}
+\label{sec:closed}
+Table~\ref{tab:closed} looks back at the fourteen risks and answers a simple question: how much of each solution already works, and what is left to do? The middle column was read in the code of the prototype.
+
+{\small
+\begin{xltabular}{\textwidth}{|P{3.1cm}|c|L|L|}
+\caption{Where each solution stands today [M]}\label{tab:closed}\\
+\hline\head \textbf{Risk} & \textbf{State} & \textbf{Already works in the prototype} & \textbf{Left to do}\\\hline\endfirsthead
+\hline\head \textbf{Risk} & \textbf{State} & \textbf{Already works in the prototype} & \textbf{Left to do}\\\hline\endhead
+R12 Provider failure & \lo{Ready} & Reservation, 90\% limit, automatic switch, waiting list & Paid contract\\\hline
+R14 Lost or double call & \lo{Ready} & Two fingerprints, safe restart, automatic new try & Comparison with the phone system\\\hline
+R1 Unfair accusation & \me{Started} & Hidden tag, doubt allowed, human correction & Reference set, verified quote, right to reply\\\hline
+R2 Data leaving & \me{Started} & Text masked before every audit & Hosted transcription switched off, contract\\\hline
+R6 Wrong access & \me{Started} & Roles, hidden calls, protected passwords & Closed by default, second factor\\\hline
+R7 No backup & \me{Started} & Technical guide, 891~automatic test functions & Backup and second maintainer\\\hline
+R9 Lost record & \me{Started} & Past reviews cannot be edited & Hash chain, record of deletions\\\hline
+R10 No return & \me{Started} & Economic model and stop threshold & Pilot with a control group\\\hline
+R11 Too many alerts & \me{Started} & Filters by status and by type of error & Sorting by severity, daily limit\\\hline
+R13 Managers watched & \me{Started} & Traces erased after 90~days & Visible notice, fewer traces\\\hline
+R3 Voiceprints & \hi{To build} & -- & Storage off, prints erased from the database and the files\\\hline
+R4 Data kept too long & \hi{To build} & -- & Purge of audio, text and copies\\\hline
+R5 Missed refusal & \hi{To build} & The words are recognised & Separate tag and alert\\\hline
+R8 Blind approval & \hi{To build} & Both answers are kept & Reviews without the AI's answer\\\hline
+\end{xltabular}}
+
+Two solutions are ready in the prototype, eight are started and four are still to be built. Three of these four block the pilot, and none of them is technically difficult: they need a decision more than a technology. This is the clearest sign that the risks of CallGuard are first a matter of governance.
+
+\section{Evaluation and limits}
+\label{sec:limits}
+The prototype proves that the service can work from end to end. It does not prove yet that the service is right, nor that it pays. Table~\ref{tab:threats} lists the main doubts that a critical reader may have, and the answer given to each one.
+
+\begin{table}[htb]\small
+\caption{Threats to the results, and answers}\label{tab:threats}
+\begin{tabularx}{\textwidth}{|P{2.6cm}|L|L|}
+\hline
+\head \textbf{Question} & \textbf{Weakness today} & \textbf{Answer}\\\hline
+Is the tool right? & Only 11~human review actions, all from one administrator account; no manager has used it & Reference set, then real reviews by managers\\\hline
+Is the sample fair? & 608~calls from one type of campaign, not chosen at random; instructions changed during the tests & Random draw from the real flow, separate calls for tuning and for testing\\\hline
+Is the effect real? & People work differently when they know that they are observed & Control group, pilot of 8~weeks\\\hline
+Are the margins honest? & Calls of the same agent look alike, so the true margin is wider & Calculation by agent, random share always kept\\\hline
+Does it pay? & The gains rest on the figures marked~[A], mainly in Sections~\ref{sec:day} and~\ref{sec:roi} & Real figures from the company, threshold of \VSeuilVan\%\\\hline
+\end{tabularx}
+\end{table}
+
+One limit concerns the work itself: no agent or manager was interviewed. Their needs, listed in Table~\ref{tab:people}, come from observation and reading, and must be confirmed before the charter is written.
+
+\section{Go or no-go}
+\label{sec:gonogo}
+At the end of week~12, management decides with the thresholds of Table~\ref{tab:gonogo}. They are fixed before the sprint starts, so that the results cannot influence them.
+
+\begin{table}[H]\small
+\caption{Conditions for the pilot}\label{tab:gonogo}
+\begin{tabularx}{\textwidth}{|L|P{3.6cm}|P{3.6cm}|}
+\hline
+\head \textbf{Criterion} & \textbf{Go} & \textbf{Stop and rework}\\\hline
+Mismatches that are correct & $\geq$ 85\% & $<$ 75\%\\\hline
+Costly errors that are found & $\geq$ 70\% & $<$ 50\%\\\hline
+Agreement between the two human taggers (kappa) & $\geq$ 0.70 & $<$ 0.60\\\hline
+Quality gap between teams & $\leq$ 5~points & $>$ 10~points\\\hline
+Calls audited in a day & \num{5000} & $<$ \num{3000}\\\hline
+Legal opinion and proven purge & Favourable & Not favourable\\\hline
+\end{tabularx}
+\end{table}
+
+Between the two columns, the pilot is postponed and a correction plan is written. The legal criterion cannot be balanced by good results elsewhere.
+
+If the answer is yes, a pilot of eight weeks starts with five managers and about 85~agents, next to a similar group that keeps the old method. Comparing the two groups shows the real effect. The service then grows to 20~managers for three months, and to the whole company only if costly errors have dropped by at least \VSeuilVan\%, the threshold set in Section~\ref{sec:roi}.
+
+The project is therefore ready to be judged on facts. The conclusion comes back to the question asked at the start.
+
+\colorlet{entete}{neutre}

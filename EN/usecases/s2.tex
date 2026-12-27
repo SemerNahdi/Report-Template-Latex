@@ -1,0 +1,23 @@
+\begin{tikzpicture}[uc/.append style={minimum width=3.2cm}]
+\draw[frame] (1.95,0.75) rectangle (14.1,-7.4);
+\node[font=\sffamily\small\bfseries] at (8.0,0.4) {CallGuard, Sprint 2};
+\node[uc] (run)  at (3.75,-1.35) {Start or stop\\a run};
+\node[uc] (fix)  at (3.75,-2.75) {Correct agent and\\customer roles};
+\node[uc] (conf) at (3.75,-4.0) {Configure engines\\and quotas};
+\node[uc] (meas) at (3.75,-5.25) {Measure the\\quality of the tool};
+\node[uc] (lab)  at (3.75,-6.65) {Label the\\reference set};
+\node[uc] (tr)   at (8.1,-0.6) {Transcribe,\\separate voices};
+\node[uc] (aud)  at (8.1,-2.75) {Audit without\\seeing the tag};
+\node[uc] (mask) at (12.35,-1.1) {Mask\\personal data};
+\node[uc] (quo)  at (12.35,-4.4) {Reserve quota};
+\actor{ad}{-0.05}{-3.0}{Administrator}
+\actor{an}{-0.05}{-6.3}{Business\\annotator}
+\node[sys] (llm) at (15.6,-2.75) {{\scriptsize «system»}\\Model\\provider};
+\foreach \u in {run,fix,conf,meas}{\draw[link] (ad-r) -- (\u.west);}
+\draw[link] (an-r) -- (lab.west);
+\draw[link] (llm.west) -- (aud.east);
+\draw[incl] (run.north east) -- node[tag] {«include»} (tr.west);
+\draw[incl] (run.south east) -- node[tag] {«include»} (aud.north west);
+\draw[incl] (aud.north east) -- node[tag] {«include»} (mask.south west);
+\draw[incl] (aud.south east) -- node[tag] {«include»} (quo.north west);
+\end{tikzpicture}

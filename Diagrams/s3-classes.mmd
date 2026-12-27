@@ -1,0 +1,59 @@
+%%{init: {"class": {"rankSpacing": 12}, "themeCSS": ".edgeTerminals, .edgeTerminals * {font-size: 14px !important;}"}}%%
+classDiagram
+    direction TB
+    class Audit {
+        +str ai_outcome
+        +str ai_status
+        +str real_outcome
+        +str status
+        +str review_state
+    }
+    class Review {
+        <<append-only>>
+        +str action
+        +str ai_outcome
+        +str outcome
+        +str status_before
+        +str status_after
+        +str username
+        +str note
+        +str created_at
+    }
+    class User {
+        +str username
+        +str role
+    }
+    class UserAgent {
+        +int user_id
+        +str agent_id
+    }
+    class ActivitySession {
+        +str started_at
+        +str end_reason
+        +float active_s
+    }
+    class ActivityEvent {
+        +str action_type
+        +str target_id
+        +int repeats
+    }
+    class RetentionPolicy {
+        <<to be built>>
+        +str category
+        +int days
+        +purge() int
+    }
+    class PurgeLog {
+        <<to be built>>
+        +str category
+        +int rows
+        +str at
+    }
+    Review "0..*" <-- "1" Audit : history
+    Review "0..*" <-- "1" User : decides
+    UserAgent "0..*" <-- "1" User : scope
+    User "1" --> "0..*" ActivitySession
+    ActivityEvent "0..*" --* "1" ActivitySession
+    RetentionPolicy "1" --> "0..*" PurgeLog : logs
+    RetentionPolicy ..> ActivitySession : limits
+    RetentionPolicy ..> Audit : limits

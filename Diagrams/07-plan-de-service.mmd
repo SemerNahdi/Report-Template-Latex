@@ -1,0 +1,21 @@
+%%{init: {"flowchart": {"rankSpacing": 16, "nodeSpacing": 30, "wrappingWidth": 300}}}%%
+flowchart TB
+    subgraph L1["People using the service"]
+        direction LR
+        A[Agent: tags the call] --> B[Manager: opens the daily queue] --> C[Agent: gets feedback, can reply]
+    end
+    subgraph L2["Visible part of the service"]
+        direction LR
+        D[Case ready: reason and evidence] --> E[Listen to the passage and decide] --> F[Follow-up by agent and by team]
+    end
+    subgraph L3["Hidden part of the service"]
+        direction LR
+        G[Check of every call] --> H[Content audit of the sample] --> I[Sorting by severity]
+    end
+    subgraph L4["Support processes"]
+        direction LR
+        J[Taxonomy and thresholds] --> K[Quotas and monitoring] --> M[Reference set and compliance]
+    end
+    L1 <-->|line of interaction| L2
+    L2 <-->|line of visibility| L3
+    L3 <-->|line of internal interaction| L4

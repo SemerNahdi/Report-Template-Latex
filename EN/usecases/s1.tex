@@ -1,0 +1,25 @@
+\begin{tikzpicture}
+\draw[frame] (2.3,0.75) rectangle (13.2,-7.1);
+\node[font=\sffamily\small\bfseries] at (7.75,0.4) {CallGuard, Sprint 1};
+\node[uc] (sign)  at (7.75,-0.55) {Sign in};
+\node[uc] (tax)   at (4.6,-2.2) {Edit the tags\\and the rules};
+\node[uc] (queue) at (4.6,-3.65) {Follow the queue};
+\node[uc] (take)  at (4.6,-5.2) {Take in calls};
+\node[uc] (why)   at (10.9,-1.95) {See why a tag\\is impossible};
+\node[uc] (dup)   at (10.9,-3.75) {Check for\\duplicates};
+\node[uc] (meas)  at (10.9,-5.2) {Measure\\the speech};
+\node[uc] (rules) at (10.9,-6.45) {Apply the rules\\without AI};
+\actor{ad}{0.6}{-2.7}{Administrator}
+\actor{mg}{14.9}{-1.3}{Manager}
+\node[sys] (fold) at (0.6,-5.6) {{\scriptsize «system»}\\Watched\\folder};
+\draw[link] (ad-r) -- (sign.west);
+\draw[link] (ad-r) -- (tax.west);
+\draw[link] (ad-r) -- (queue.west);
+\draw[link] (ad-r) -- (take.150);
+\draw[link] (fold.east) -- (take.west);
+\draw[link] (mg-l) -- (sign.east);
+\draw[link] (mg-l) -- (why.east);
+\draw[incl] (take.north east) -- node[tag] {«include»} (dup.west);
+\draw[incl] (take.east) -- node[tag] {«include»} (meas.west);
+\draw[incl] (take.south east) -- node[tag] {«include»} (rules.west);
+\end{tikzpicture}

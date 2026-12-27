@@ -1,0 +1,128 @@
+\chapter{The Background: What Research and the Market Offer}
+\label{ch:background}
+
+Checking the quality of calls is not a new problem, and speech recognition is not a new technology. Before building anything, this chapter looks at what others have already found and at what can already be bought. It keeps only the ideas that changed a decision in CallGuard.
+
+\section{Five ideas that shape the project}
+\label{sec:ideas}
+Figure~\ref{fig:ideas} is a map of this review. Each line starts from a field of research, keeps one lesson, and shows the choice it led to. The next sections explain the lines one by one.
+
+\begin{figure}[H]\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}
+\newcommand{\idea}[4]{%
+  \node[bx,minimum width=4.1cm,minimum height=1.15cm] (a) at (0,#1) {#2};
+  \node[bw,minimum width=5.6cm,minimum height=1.15cm] (b) at (5.9,#1) {#3};
+  \node[bx,fill=low,draw=black!35,minimum width=5.6cm,minimum height=1.15cm] (c) at (12.5,#1) {#4};
+  \draw[ar] (a)--(b);\draw[ar] (b)--(c);}
+\node[hd] at (0,1) {Field};\node[hd] at (5.9,1) {Lesson};\node[hd] at (12.5,1) {Choice made in CallGuard};
+\idea{0}{\textbf{Digital services}\\Levitt, Vial}{Quality comes from the system,\\not only from individual effort}{The same first check\\for every call}
+\idea{-1.5}{\textbf{Governance}\\Weill and Ross}{Every decision needs\\a known owner}{One role decides on each subject,\\and leaves a trace}
+\idea{-3}{\textbf{Monitoring at work}\\Ball and Margulis}{A control affects people,\\not only results}{A clear purpose, a charter,\\a right to reply}
+\idea{-4.5}{\textbf{Human judgement}\\Tversky, Kahneman, Parasuraman}{A first answer influences\\the next one}{The AI never sees the tag, and some\\reviews hide the AI's answer}
+\idea{-6}{\textbf{Speech technology}\\Radford and others}{Good on average,\\never certain}{Doubt is allowed,\\evidence is required}
+\end{tikzpicture}}
+\caption{From research to design choices}\label{fig:ideas}
+\end{figure}
+
+\section{Digitising a service, not only a task}
+\label{sec:digital}
+Vial describes digital transformation as a change in the way value is created, with good and bad effects that both have to be managed \cite{vial2019digital}. This matters here: a tool that only listens faster would automate a task, while CallGuard changes the manager's work, from looking for errors to deciding on documented cases.
+
+Levitt had already proposed to industrialise services: a well-designed system gives a more regular quality than personal effort alone \cite{levitt1976industrialization}. Regular does not mean good, however. The SERVQUAL model judges a service through the eyes of the people who use it, on criteria such as reliability, response time and trust \cite{parasuraman1988servqual}. For CallGuard, these people are the managers and also the agents.
+
+IT governance adds the question of responsibility: who may take each decision, and who answers for it \cite{weill2004itgovernance}. Chapter~\ref{ch:risks} applies this question to every setting of the tool.
+
+\section{Controlling people fairly}
+\label{sec:people}
+Call centres were among the first workplaces to be monitored electronically. The literature links this monitoring to performance, but also to stress and to the feeling of justice \cite{ball2011monitoring}. This report keeps three conditions for a control that people can accept: a clear purpose, openness, and the possibility to respond.
+
+Judgement itself is fragile. People who see a first answer tend to stay close to it, an effect called \emph{anchoring} \cite{tversky1974judgment}. Recent studies observe the same effect in language models, and simply asking the model to ignore the hint does not remove it \cite{lou2024anchoring,huang2025anchoring}. Figure~\ref{fig:anchor} shows how the design avoids the problem: the model works without the tag, and a program makes the comparison afterwards.
+
+\begin{figure}[H]\centering
+\resizebox{0.92\textwidth}{!}{\begin{tikzpicture}
+\node[hd,anchor=west] at (-1.3,1.05) {Usual way: the model sees the agent's tag};
+\node[bw,minimum width=2.6cm,minimum height=1.1cm] (a) at (0,0) {Call\\+ agent's tag};
+\node[bx,minimum width=2.6cm,minimum height=1.1cm] (b) at (4,0) {AI model};
+\node[bx,fill=high,draw=black!35,minimum width=5.2cm,minimum height=1.1cm] (c) at (9.8,0) {The answer leans towards the tag:\\errors are confirmed};
+\draw[ar] (a)--(b);\draw[ar] (b)--(c);
+\node[hd,anchor=west] at (-1.3,-1.25) {CallGuard: the model works without it};
+\node[bw,minimum width=2.6cm,minimum height=1.1cm] (d) at (0,-2.3) {Call only};
+\node[bx,minimum width=2.6cm,minimum height=1.1cm] (e) at (4,-2.3) {AI model};
+\node[bw,minimum width=2.6cm,minimum height=1.1cm] (g) at (4,-3.9) {Agent's tag};
+\node[bx,fill=low,draw=black!35,minimum width=5.2cm,minimum height=1.1cm] (f) at (9.8,-2.3) {A program compares the two\\independent answers};
+\draw[ar] (d)--(e);\draw[ar] (e)--(f);\draw[ar] (g)-|(f);
+\end{tikzpicture}}
+\caption{Avoiding the anchoring effect}\label{fig:anchor}
+\end{figure}
+
+The manager is exposed to the same effect. Under time pressure, people check a system less when they trust it \cite{parasuraman2010complacency}. A rate of approval close to 100\% would therefore be a warning, not a success. Sprint~3 deals with this point.
+
+\section{From voice to meaning}
+\label{sec:speechtech}
+Four technologies are needed to understand a call. Figure~\ref{fig:speech} gives the tool chosen for each one, and what was left aside.
+
+\begin{figure}[H]\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}
+\newcommand{\tech}[5]{%
+  \node[bw,minimum width=3.7cm,minimum height=1.05cm] (q#1) at ({(#1-1)*4.3},0) {#2};
+  \node[bx,minimum width=3.7cm,minimum height=1.15cm] (t#1) at ({(#1-1)*4.3},-1.6) {#3};
+  \node[bn,minimum width=3.7cm,minimum height=1.35cm] (x#1) at ({(#1-1)*4.3},-3.3) {#4};}
+\tech{1}{Is anybody\\speaking?}{\textbf{Silero VAD}\\measures speech}{Volume alone:\\confuses music and voice}{}
+\tech{2}{What is said?}{\textbf{faster-whisper}\\on the company's server}{Hosted transcription:\\sends the voice outside}{}
+\tech{3}{Who is speaking?}{\textbf{WeSpeaker, SpeechBrain}\\separate the voices}{pyannote: needs an account\\and an access token}{}
+\tech{4}{What does it mean?}{\textbf{Language model}\\on masked text}{A model that decides alone:\\no human answers for it}{}
+\foreach \i/\j in {1/2,2/3,3/4}{\draw[ar] (q\i)--(q\j);}
+\node[hd,anchor=east] at (-2.1,0) {Question};\node[hd,anchor=east] at (-2.1,-1.6) {Chosen};\node[hd,anchor=east] at (-2.1,-3.3) {Left aside};
+\end{tikzpicture}}
+\caption{Speech tools: chosen and left aside}\label{fig:speech}
+\end{figure}
+
+Whisper was trained on a very large set of recordings in many languages, which makes it robust to accents and noise \cite{radford2023whisper}. The version used here, \texttt{faster-whisper}, runs on an ordinary computer. Separating two voices relies on numerical descriptions of each voice \cite{desplanques2020ecapa,wang2023wespeaker,ravanelli2021speechbrain}. The pyannote library is a reference in this field \cite{bredin2020pyannote}, but its ready-made models can be downloaded only with an external account and an access token, so it was excluded. Google Drive was excluded as a storage place for a similar reason: recordings must not leave the company.
+
+\section{Choosing among existing solutions}
+\label{sec:market}
+Software that checks calls automatically is already on the market. Table~\ref{tab:market} presents five well-known products, using only what their publishers write on their own websites. These are commercial statements, not independent tests.
+
+\begin{table}[htb]\small
+\caption{Five products on the market, according to their publishers}\label{tab:market}
+\begin{tabularx}{\textwidth}{|P{3.4cm}|c|L|L|}
+\hline
+\head \textbf{Product} & \textbf{Up to 100\% of calls} & \textbf{Where it runs} & \textbf{Place of the human}\\\hline
+NiCE CXone \cite{nicecx} & \oui & Not stated for this product & Not stated on the product page\\\hline
+Verint Quality Bot \cite{verintbot} & \oui & Works with programmes on site or in the cloud & Supervisors handle nuance and special cases\\\hline
+CallMiner Eureka \cite{callminer} & \oui & On site or in the cloud & Chooses calls for a manual check\\\hline
+Genesys Cloud \cite{genesysai} & \oui & Cloud & Review before sending is optional\\\hline
+Observe.AI \cite{observeai} & \oui & Cloud & Reviewers focus on special cases\\\hline
+\end{tabularx}
+\end{table}
+
+These products show that checking every call is now a normal expectation. They also raise two questions for Tricom: where do the recordings go, and can the tool follow the company's own 28~tags? Table~\ref{tab:options} compares the three possible answers.
+
+\begin{table}[htb]\small
+\caption{Three ways to answer the need}\label{tab:options}
+\begin{tabularx}{\textwidth}{|P{2.9cm}|L|L|L|}
+\hline
+\head \textbf{Criterion} & \textbf{More manual picking} & \textbf{Market software} & \textbf{CallGuard}\\\hline
+Coverage & Limited by staff & Wide & Every call at a basic level, content for a sample\\\hline
+Fit with the 28 tags & Full & To be tested with each vendor & Full, in a file the business can edit\\\hline
+Control of data & Internal & Depends on hosting & Speech processed on site in the target design\\\hline
+Cost & Grows with hours & Yearly licence & Development and maintenance\\\hline
+Main risk & The gap remains & Vendor dependence & Dependence on a small team\\\hline
+\end{tabularx}
+\end{table}
+
+CallGuard was chosen because the tags are specific to the company and the recordings are sensitive. No vendor was contacted, so a real consultation, with prices and a test on the same calls, should come before any final investment.
+
+\textbf{How good can such a tool be?} Research gives a careful answer. In a recent comparison of 22~models on real contact-centre tasks, finding the outcome of a call among 30~labels was the hardest task: the best model was right only 55\% of the time, against 86 to 88\% on simple yes-or-no quality questions \cite{laskar2026decision}. This is very close to the task of CallGuard, which has 28~tags. Another study tested 18~models as judges of agents: between 5 and 13\% of their judgements changed when only a detail unrelated to the work was changed, such as the agent's identity \cite{mayil2026fairness}. These two results explain three choices of this project: doubt is an accepted answer, a human confirms every error, and quality is measured before the pilot.
+
+\section{What this project adds}
+\label{sec:adds}
+The components of CallGuard already exist. The contribution lies in the way they are combined for one service, and in the rules that govern them:
+\begin{itemize}
+  \item AI is used only when a written rule is not enough;
+  \item the model does not know the answer that it is checking;
+  \item the conditions for stopping the project are fixed and published in advance;
+  \item the manager's decision always wins, and the AI's answer is kept beside it to measure its quality.
+\end{itemize}
+
+The method follows design science, a research approach in which knowledge comes from building a tool, testing it on a real problem and improving it \cite{hevner2004design,peffers2007dsrm}. The prototype is the first turn of this cycle. The next chapter uses it to estimate what the service can bring to the company.

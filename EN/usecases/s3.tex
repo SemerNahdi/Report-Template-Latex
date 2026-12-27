@@ -1,0 +1,27 @@
+\begin{tikzpicture}
+\draw[frame] (2.3,0.75) rectangle (13.2,-9.6);
+\node[font=\sffamily\small\bfseries] at (7.75,0.4) {CallGuard, Sprint 3};
+\node[uc] (met)  at (4.6,-0.6) {View metrics\\and agents};
+\node[uc] (lis)  at (4.6,-2.0) {Listen to the\\key passage};
+\node[uc] (app)  at (4.6,-3.4) {Approve or correct};
+\node[uc] (re)   at (4.6,-5.1) {Run an audit again};
+\node[uc] (acc)  at (4.6,-7.1) {Manage accounts\\and access};
+\node[uc] (log)  at (10.9,-6.1) {View the usage log};
+\node[uc] (rep)  at (10.9,-1.4) {Reply to\\a correction};
+\node[uc] (rec)  at (10.9,-3.4) {Record the decision};
+\node[uc] (ret)  at (10.9,-7.45) {Set time limits};
+\node[uc] (era)  at (10.9,-8.8) {Erase expired data};
+\node[uc] (pur)  at (4.6,-8.8) {Record the purge};
+\actor{mg}{0.6}{-1.9}{Manager}
+\actor{ad}{0.6}{-6.1}{Administrator}
+\actor{ag}{14.9}{-1.4}{Agent}
+\actor{dp}{14.9}{-7.4}{Data protection\\lead}
+\foreach \u in {met,lis,app}{\draw[link] (mg-r) -- (\u.west);}
+\draw[link] (ad-r) -- (re.west);
+\draw[link] (ad-r) -- (acc.west);
+\draw[link] (ad-r) -- (log.west);
+\draw[link] (ag-l) -- (rep.east);
+\foreach \u in {log,ret,era}{\draw[link] (dp-l) -- (\u.east);}
+\draw[incl] (app.east) -- node[tag] {«include»} (rec.west);
+\draw[incl] (era.west) -- node[tag] {«include»} (pur.east);
+\end{tikzpicture}

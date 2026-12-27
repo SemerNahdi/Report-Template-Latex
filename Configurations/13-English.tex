@@ -1,0 +1,95 @@
+% English version: wording and number format only, the layout stays in 12-CallGuard
+\sisetup{locale=UK,group-minimum-digits=4,group-separator={,},mode=text,reset-text-series=false}
+\renewcommand{\D}{\textsuperscript{[C]}}
+\renewcommand{\Hy}{\textsuperscript{[A]}}
+\renewcommand{\M}{\textsuperscript{[M]}}
+\newcommand{\head}{\rowcolor{entete}}
+\newtcolorbox{goal}[1]{colback=entete,colframe=bluepoli!70,boxrule=0.6pt,arc=3mm,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=8pt,after skip=10pt,before upper={\textbf{Goal of Sprint #1:}~}}
+\newtcolorbox{key}{colback=gray!5,colframe=gray,boxrule=0.8pt,arc=2.5mm,
+  left=9pt,right=9pt,top=6pt,bottom=6pt,before skip=9pt,after skip=9pt}
+\newcommand{\fig}[4][\textwidth]{%
+  \edef\debutfig{\noexpand\begin{figure}[\placefig]}\debutfig\centering
+    \includegraphics[width=#1,height=0.72\textheight,keepaspectratio]{#2}
+    \caption{#3}\label{#4}
+  \end{figure}}
+\newcommand{\screen}[4][\textwidth]{%
+  \edef\debutfig{\noexpand\begin{figure}[\placefig]}\debutfig\centering
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fcolorbox{gray!50}{white}{\includegraphics[width=#1]{screens/#2}}}
+    \caption{#3}\label{#4}
+  \end{figure}}
+% risk levels
+\definecolor{low}{HTML}{DDEFE3}\definecolor{mid}{HTML}{FCEFC7}\definecolor{high}{HTML}{F8D5CC}
+\newcommand{\lo}[1]{\cellcolor{low}#1}\newcommand{\me}[1]{\cellcolor{mid}#1}\newcommand{\hi}[1]{\cellcolor{high}#1}
+% Use case diagrams (UML): \usecase{file}{caption}{label} reads EN/usecases/<file>.tex
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning}
+\definecolor{ucfill}{HTML}{DCE8FB}\definecolor{ucline}{HTML}{4F76A8}
+\tikzset{
+  uc/.style={ellipse,draw=ucline,fill=ucfill,line width=0.6pt,align=center,inner sep=0pt,minimum width=3.7cm,minimum height=1.08cm,font=\sffamily\footnotesize},
+  link/.style={draw=black!65,line width=0.6pt},
+  incl/.style={draw=black!65,line width=0.6pt,dashed,-{Straight Barb[length=2mm,width=2mm]}},
+  tag/.style={font=\sffamily\scriptsize,fill=white,inner sep=1.2pt},
+  sys/.style={draw=ucline,fill=white,line width=0.6pt,align=center,font=\sffamily\footnotesize,minimum width=2.1cm,minimum height=1.05cm},
+  frame/.style={draw=ucline,line width=0.7pt,fill=black!1}}
+% \actor{name}{x}{y}{label}: (x,y) is the middle of the arms, where links start
+\newcommand{\actor}[4]{%
+  \begin{scope}[shift={(#2,#3)},draw=black!80,line width=0.9pt,line cap=round]
+    \draw[fill=white] (0,0.44) circle[radius=0.19];
+    \draw (0,0.25) -- (0,-0.32) (-0.34,0.04) -- (0.34,0.04) (0,-0.32) -- (-0.27,-0.76) (0,-0.32) -- (0.27,-0.76);
+    \node[anchor=north,align=center,font=\sffamily\footnotesize\bfseries] at (0,-0.84) {#4};
+  \end{scope}
+  \coordinate (#1-r) at (#2+0.45,#3+0.04);\coordinate (#1-l) at (#2-0.45,#3+0.04);}
+\newcommand{\usecase}[4][\textwidth]{%
+  \edef\debutfig{\noexpand\begin{figure}[\placefig]}\debutfig\centering
+    \resizebox{#1}{!}{\input{EN/usecases/#2}\unskip}
+    \caption{#3}\label{#4}
+  \end{figure}}
+% ---- Shared TikZ drawings -------------------------------------------------
+\tikzset{
+  bx/.style={draw=ucline,fill=ucfill,line width=0.6pt,rounded corners=2pt,align=center,font=\sffamily\footnotesize,inner sep=3pt},
+  bw/.style={bx,fill=white},
+  bg/.style={bx,draw=black!35,fill=black!4,text=black!70},
+  bn/.style={bx,draw=black!40,dashed,fill=white,text=black!50},
+  ar/.style={draw=black!65,line width=0.7pt,-{Latex[length=2mm,width=1.6mm]}},
+  hd/.style={font=\sffamily\footnotesize\bfseries,text=bluepoli,align=center}}
+% \steps{n}: the seven steps of a call, those of sprint n in colour
+\newcommand{\stepbox}[4]{% index, sprint, current sprint, label
+  \ifnum#2=#3\def\stfill{ucline}\def\stcol{white}\else\def\stfill{black!8}\def\stcol{black!55}\fi
+  \fill[\stfill] ({(#1-1)*2.25},0) -- ++(1.95,0) -- ++(0.25,0.5) -- ++(-0.25,0.5) -- ++(-1.95,0) -- ++(0.25,-0.5) -- cycle;
+  \node[font=\sffamily\footnotesize\bfseries,text=\stcol] at ({(#1-1)*2.25+1.15},0.5) {#1~#4};}
+\newcommand{\steps}[1]{\begin{center}\resizebox{\textwidth}{!}{\begin{tikzpicture}
+  \stepbox{1}{1}{#1}{Intake}\stepbox{2}{1}{#1}{Sound}\stepbox{3}{1}{#1}{Rules}%
+  \stepbox{4}{2}{#1}{Speech}\stepbox{5}{2}{#1}{Audit}\stepbox{6}{3}{#1}{Decision}\stepbox{7}{3}{#1}{Record}%
+  \end{tikzpicture}}\end{center}}
+% \archi{n}: architecture as it stands at the end of sprint n (blue: added now, grey: already there, dashed: later)
+\newcommand{\ab}[6]{% name, x, y, sprint, current, label
+  \ifnum#4=#5\def\abst{bx}\else\ifnum#4<#5\def\abst{bg}\else\def\abst{bn}\fi\fi
+  \expandafter\node\expandafter[\abst,minimum width=2.75cm,minimum height=1.08cm] (#1) at (#2,#3) {#6};}
+\newcommand{\archi}[3]{%
+  \edef\debutfig{\noexpand\begin{figure}[\placefig]}\debutfig\centering
+  \resizebox{\textwidth}{!}{\begin{tikzpicture}
+  \draw[frame] (-1.75,-4.75) rectangle (13.75,1.35);
+  \node[hd,anchor=north west] at (-1.65,1.28) {Company server};
+  \ab{ac}{0}{0}{1}{#1}{Access rights\\(FastAPI)}
+  \ab{rs}{4}{0}{3}{#1}{Review screen\\(Next.js)}
+  \ab{db}{8}{0}{3}{#1}{Dashboards}
+  \ab{rp}{12}{0}{3}{#1}{Agent's reply}
+  \ab{in}{0}{-2}{1}{#1}{Intake, hashes}
+  \ab{so}{3}{-2}{1}{#1}{Sound check\\(ffmpeg, Silero)}
+  \ab{sp}{6}{-2}{2}{#1}{Speech to text,\\speakers}
+  \ab{ru}{9}{-2}{1}{#1}{Rules\\(taxonomy.yaml)}
+  \ab{ma}{12}{-2}{2}{#1}{Masking,\\quotas}
+  \ab{sq}{0}{-4}{1}{#1}{Database\\(SQLite)}
+  \ab{fi}{3}{-4}{1}{#1}{Audio and text\\files}
+  \ab{bk}{6}{-4}{1}{#1}{Backup}
+  \ab{hc}{9}{-4}{3}{#1}{Protected record\\of decisions}
+  \ab{pu}{12}{-4}{3}{#1}{Purge}
+  \ab{ll}{16.2}{-2}{2}{#1}{External AI\\model}
+  \draw[ar] (in)--(so);\draw[ar] (so)--(sp);\draw[ar] (sp)--(ru);\draw[ar] (ru)--(ma);
+  \draw[ar] (ma)--node[above,font=\sffamily\scriptsize,xshift=6pt]{} (ll);
+  \node[font=\sffamily\scriptsize,align=center] at (16.2,-3) {masked text only};
+  \draw[ar] (6,-0.75)--(6,-1.35);\node[font=\sffamily\scriptsize,anchor=west] at (6.1,-1.02) {open, decide};
+  \draw[ar] (6,-2.7)--(6,-3.35);\node[font=\sffamily\scriptsize,anchor=west] at (6.1,-3.02) {results, files};
+  \end{tikzpicture}}
+  \caption{#2}\label{#3}
+  \end{figure}}

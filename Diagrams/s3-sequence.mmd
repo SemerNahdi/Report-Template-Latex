@@ -1,0 +1,25 @@
+%%{init: {"sequence": {"wrapPadding": 14, "boxMargin": 9}, "themeCSS": ".messageText, .loopText, .loopText tspan {paint-order: stroke; stroke: #FFFFFF !important; stroke-width: 4px !important;} .messageText {transform: translateY(-3px);} .sequenceNumber {font-size: 14px !important;}"}}%%
+sequenceDiagram
+    autonumber
+    actor M as Manager
+    participant N as Next.js
+    participant A as FastAPI
+    participant B as SQLite
+    participant J as Usage log
+    M->>N: open a flagged call
+    N->>A: GET /calls/id
+    A->>B: is this agent in scope?
+    alt out of scope
+        A-->>N: 404, as if it did not exist
+    else allowed
+        A-->>N: audit, evidence, transcript
+        M->>N: listen to the passage
+        N->>A: GET audio (Range)
+        A-->>N: 206, requested extract
+        M->>N: correct with a note
+        N->>A: PATCH /calls/id/review
+        A->>B: recompute the status
+        A->>B: INSERT reviews (append-only)
+        A->>J: decision logged by the server
+        A-->>N: new state shown
+    end

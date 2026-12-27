@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    subgraph L["Three lines of control"]
+        direction LR
+        A["<b>First line</b><br/><i>Managers</i><br/>review flagged calls,<br/>record decisions"] ~~~ B["<b>Second line</b><br/><i>Data protection lead<br/>and administrator</i><br/>retention, access,<br/>AI quality"] ~~~ C["<b>Third line</b><br/><i>Independent audit<br/>(to be appointed)</i><br/>checks that the<br/>controls work"]
+    end
+    subgraph T["Management"]
+        M["sets the limits, decides go / no-go"]
+    end
+    T -->|rules and limits| L
+    L -->|evidence and metrics| T

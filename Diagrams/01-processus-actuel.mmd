@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    subgraph L1["850 agents, 170,000 calls a day"]
+        direction LR
+        A([Call ends]) --> B[Agent enters<br/>a tag] --> C[(Recordings<br/>and call file)]
+    end
+    subgraph L2["50 managers, 1 h 30 a day each"]
+        direction LR
+        D[Pick<br/>a few calls] --> E[Search for the<br/>recording by hand] --> F[Listen to<br/>the whole call] --> G{Is the tag<br/>correct?}
+    end
+    L1 -->|900 calls a day, 0.53%| L2
+    L1 -.->|169,100 calls a day, 99.47%| K([Never checked])
+    L2 -->|correct| H[No systematic<br/>record]
+    L2 -->|wrong| I[Note or spoken remark,<br/>then occasional coaching]

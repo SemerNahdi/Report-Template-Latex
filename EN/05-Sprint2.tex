@@ -1,0 +1,161 @@
+\chapter{Sprint 2: Understanding the Conversation}
+\label{ch:s2}
+\colorlet{entete}{sprint2}
+
+Sprint~1 leaves the difficult calls: the ones where the answer lies in the words. This sprint turns speech into text, asks a language model what happened, and compares the answer with the tag. It is also the sprint with the most sensitive risks, since voices and personal data are involved. For this reason, the safeguards are built together with the features, not after them.
+
+\section{Goal and backlog}
+\begin{goal}{2}
+a controlled sample of calls is transcribed on site and audited by a model that does not know the agent's tag, and the quality of the result is measured.
+\end{goal}
+
+Table~\ref{tab:s2} follows the same reading as in Sprint~1.
+
+{\small
+\begin{xltabular}{\textwidth}{|c|L|L|c|c|c|}
+\caption{Sprint 2 backlog (weeks 5 to 8, 47 points)}\label{tab:s2}\\
+\hline\head \textbf{No.} & \textbf{User story} & \textbf{Accepted when} & \textbf{Prio.} & \textbf{Pts} & \textbf{Start}\\\hline\endfirsthead
+\hline\head \textbf{No.} & \textbf{User story} & \textbf{Accepted when} & \textbf{Prio.} & \textbf{Pts} & \textbf{Start}\\\hline\endhead
+2.1 & As a manager, I read a transcript instead of hearing the whole call & Speech stays on site, \num{5000}~calls a day are possible & M & 8 & done\\\hline
+2.2 & As a manager, I know who is speaking & 88\% of words go to the right voice on 30~calls, with no stored voiceprint & M & 8 & part\\\hline
+2.3 & As an administrator, I fix swapped voices & The change is recorded and a new audit is offered & S & 2 & done\\\hline
+2.4 & As a manager, I receive a proposed tag with its evidence & The tag is never sent to the model, and the quote exists in the transcript & M & 8 & part\\\hline
+2.5 & As an administrator, I never exceed a quota & Two processes together stay under the limit & M & 5 & done\\\hline
+2.6 & As a data protection lead, I want the text masked before it leaves & 95\% of names, numbers and e-mails hidden on 100~calls checked by hand & M & 3 & part\\\hline
+2.7 & As management, I set a daily number of audits & At least 30\% are chosen at random & M & 5 & part\\\hline
+2.8 & As management, I know how often the tool is right & 400~calls tagged by two people, results published & M & 8 & new\\\hline
+\end{xltabular}}
+
+\needspace{9\baselineskip}
+\section{Process: from voice to proposal}
+\label{sec:audit}
+This sprint delivers steps 4 and~5.
+
+\steps{2}
+
+\textbf{Choosing the calls.} Not every call can be audited, so the choice must be fair and visible. At least 30\% of the daily audits are chosen at random, which gives an honest picture of the whole centre. The rest goes to agents with few audits or with many confirmed errors. The probability of choosing each call is saved, so that published rates can be corrected \cite{horvitz1952sampling}. The prototype already contains a sampling function, but it is switched off and every call is audited, which is only possible with a few hundred calls.
+
+\textbf{Writing the words.} \texttt{faster-whisper} writes the text and a second model separates the two voices. A simple word test then finds which voice is the agent's: near the start of the call, agents introduce themselves with the name of the client they call for.
+
+\textbf{Auditing.} The rules of Sprint~1 run again, this time on the text. If they cannot decide, the call goes to a model, as Figure~\ref{fig:s2sq} shows, under four conditions:
+\begin{itemize}
+  \item the text is masked;
+  \item the agent's tag is not sent;
+  \item the cost is reserved before the request;
+  \item the model must quote the words that support its answer.
+\end{itemize}
+
+\fig[0.86\textwidth]{diagrams/s2-sequence}{Sprint 2: audit of a call}{fig:s2sq}
+
+A program, not the model, then compares the answer with the tag. \textbf{Match} means that they agree. \textbf{Mismatch} means that they differ. \textbf{Review} means that there is a doubt. As in Sprint~1, each failure has a planned answer, given in Table~\ref{tab:s2x}.
+
+\begin{table}[htb]\small
+\caption{Sprint 2: when something goes wrong}\label{tab:s2x}
+\begin{tabularx}{\textwidth}{|P{5.4cm}|L|}
+\hline
+\head \textbf{Problem} & \textbf{What the system does}\\\hline
+The tool is not sure who the agent is & The interface asks for a check, and the call will not count in an agent's results until it is confirmed\\\hline
+The provider refuses more requests & The provider rests, and the next one takes over\\\hline
+The model's answer is badly written & It is repaired locally, then asked for once more, then sent to \enquote{review}\\\hline
+All quotas are used up & The call waits and continues later, nothing is lost\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Architecture: speech stays inside}
+\label{sec:speech}
+Figure~\ref{fig:archi2} adds three parts to the system. Speech is processed on the company's server, and the masking step guards the only way out.
+
+\archi{2}{Architecture after Sprint 2 (blue: added now, grey: already there)}{fig:archi2}
+
+Table~\ref{tab:capacity} explains the main cost of this choice. The laptop used for the prototype needs almost one hour of work per hour of audio, so it cannot follow \num{5000}~calls a day. One graphics card is included in the budget, and its real speed is the first thing to test in this sprint.
+
+\begin{table}[htb]\small
+\caption{Sprint 2: daily work for \num{5000} audits}\label{tab:capacity}
+\begin{tabularx}{\textwidth}{|L|r|L|}
+\hline
+\head \textbf{Work} & \textbf{Per day} & \textbf{Consequence}\\\hline
+Audio to transcribe & \VHeuresAudioIA~hours & \\\hline
+\quad with the prototype's laptop & \VHeuresCpuReel~hours & Not possible\\\hline
+\quad with one graphics card, 40~times faster than real time\Hy & \VHeuresGpu~hours & One card is enough\\\hline
+Separation of the voices & \VHeuresDiar~hours & Two parallel tasks\\\hline
+Model requests & \num{5000} & Paid contract, about \VCoutLlmAn~TND a year\Hy\\\hline
+\end{tabularx}
+\end{table}
+
+The free offers used for the prototype would allow about \VLlmGratuitJour~audits a day only. A paid contract is therefore required, and it is also what makes confidentiality commitments possible. Figure~\ref{fig:engines} shows the page where the administrator follows the tools and their limits.
+
+\screen[0.66\textwidth]{admin-engines.png}{AI engines page: order of the tools, and the \enquote{masked data} label on each model}{fig:engines}
+
+This page also makes risk~R2 visible. The first two transcription tools are marked \enquote{hosted}, which means that they receive the voice. In the target, both are switched off and only the local tool remains.
+
+\section{Design}
+Figure~\ref{fig:s2uc} presents the use cases. Masking and quota reservation are \emph{included} in every audit, so no user can skip them. The business annotator only labels the reference set and never sees the AI's answers. In Figure~\ref{fig:s2cl}, \texttt{Audit} does not depend on any provider, which makes it possible to change supplier without changing the service. \texttt{Voiceprint} appears because the prototype has it; the target no longer stores it.
+
+\renewcommand{\placefig}{H}
+\usecase[0.86\textwidth]{s2}{Sprint 2: use cases}{fig:s2uc}
+
+\renewcommand{\placefig}{htb}
+\fig[0.8\textwidth]{diagrams/s2-classes}{Sprint 2: main classes}{fig:s2cl}
+
+\FloatBarrier
+\section{Risks: from cause to solution}
+Three of the four risks in Table~\ref{tab:s2r} block the pilot today.
+
+\begin{table}[htb]\small
+\caption{Sprint 2: how four risks are solved}\label{tab:s2r}
+\begin{tabularx}{\textwidth}{|P{2.3cm}|c|L|L|L|}
+\hline
+\head \textbf{Risk} & \textbf{Score} & \textbf{Cause} & \textbf{Solution} & \textbf{Proof}\\\hline
+R1 Unfair accusation & \hi{9} $\to$ \me{6} & The AI can be wrong, and nobody knows how often & Hidden tag and doubt allowed (already there), verified quote, reference set & Error rate published with its margin\\\hline
+R2 Data leaving & \hi{9} $\to$ \lo{3} & Hosted transcription receives the full voice & Local speech only, contract with providers, better masking & Network test: no audio leaves\\\hline
+R3 Voiceprints & \hi{9} $\to$ \lo{3} & Prints are stored to recognise the agent, in the database and in the transcript files & Agent recognised by words, storage off, all prints erased & No print left in the database or the files\\\hline
+R12 Provider failure & \me{6} $\to$ \lo{2} & Free offers with low limits & Reservation, 90\% limit and automatic switch (already there), paid contract & \num{5000}~calls processed in 24~hours\\\hline
+\end{tabularx}
+\end{table}
+
+\textbf{R1, an accusation without proof.} For about one model answer in five, the exact quote could not be found inside a single passage of the transcript\M. The page tells the manager that the passage was not found, but the call keeps its \enquote{mismatch} status. The solution is an automatic check: an answer without a verified quote becomes a doubt, never an accusation. The risk stays at~6 after this sprint because one safeguard is still missing, the right to reply, which comes in Sprint~3.
+
+\textbf{R2 and R3, solved by removing the cause.} Protecting a voice sent outside, or a stored voiceprint, would need heavy controls. Not sending the voice and not storing the print is simpler and safer. The price is a graphics card and a slightly less certain recognition of the agent. Both are acceptable, since the interface asks for a check when it is not sure.
+
+\textbf{R12, controlled like a budget.} The system reserves its share before each request, stops at 90\% of each limit, and moves to another provider if one fails. When everything is used up, the call waits.
+
+\section{Evaluation and limits}
+\label{sec:s2eval}
+Table~\ref{tab:s2e} gives the state of knowledge. The last line is the most important result of the whole project, because R1 cannot be reduced without it.
+
+\begin{table}[H]\small
+\caption{Sprint 2: what is known and what is not}\label{tab:s2e}
+\begin{tabularx}{\textwidth}{|P{2.6cm}|L|L|}
+\hline
+\head \textbf{Subject} & \textbf{Measured on the prototype [M]} & \textbf{Still to prove}\\\hline
+Who is speaking & 90\% of words given to the right person, on 7~calls checked by hand; 72~calls out of~608 uncertain & 88\% on 30~calls without any voiceprint\\\hline
+Masking & Used on all 524~audits & 95\% of names, numbers and e-mails hidden, on 100~calls\\\hline
+Correct answers & \textbf{Not measured}; the model's own confidence (92 to 93\%) proves nothing & Quality known on 400~calls tagged by people\\\hline
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:refset} shows how the reference set is built. Two professionals tag the same calls without seeing the agent's tag or the AI's answer, and a third settles their differences. Their agreement is measured with Cohen's kappa \cite{cohen1960kappa}: if two humans do not agree, the tags are unclear and must be rewritten before blaming anyone. With 400~random calls and an expected quality of 85\%, the margin of error is about 3.5~points.
+
+\begin{figure}[H]\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}
+\node[bw,minimum width=2.7cm,minimum height=1.2cm] (a) at (0,0) {400 calls\\at random};
+\node[bx,minimum width=2.7cm,minimum height=0.95cm] (b) at (3.9,0.75) {Person 1 tags};
+\node[bx,minimum width=2.7cm,minimum height=0.95cm] (c) at (3.9,-0.75) {Person 2 tags};
+\node[bx,minimum width=2.9cm,minimum height=1.2cm] (d) at (8,0) {Agreement?\\(kappa)};
+\node[bx,minimum width=2.9cm,minimum height=1.2cm] (e) at (12,0) {Person 3 settles\\the differences};
+\node[bx,fill=low,draw=black!35,minimum width=3cm,minimum height=1.2cm] (f) at (16,0) {Compare with\\the AI's answers};
+\draw[ar] (a)--(b.west);\draw[ar] (a)--(c.west);\draw[ar] (b.east)--(d);\draw[ar] (c.east)--(d);\draw[ar] (d)--(e);\draw[ar] (e)--(f);
+\end{tikzpicture}}
+\caption{How the quality of the AI will be measured}\label{fig:refset}
+\end{figure}
+
+The result may be disappointing at first, since research reports only 55\% of correct answers on a similar task (Section~\ref{sec:market}). This is why doubt is allowed, and why the thresholds of Section~\ref{sec:gonogo} are fixed before the test. Three other limits remain:
+\begin{itemize}
+  \item \textbf{A hosted model can change without notice}, so the reference set is run again every month.
+  \item \textbf{All the recordings are in mono.} Both voices share one track, which makes them harder to separate.
+  \item \textbf{The \enquote{right} tag is sometimes debatable}, because some tags are close to each other. A raw mismatch must never be shown as an agent's error rate.
+\end{itemize}
+
+After Sprint~2, the company knows what was said in a sample of calls and how far it can trust the answer. Only one blocking risk is left, the data kept too long. The result is still only a proposal. Sprint~3 puts it in front of the person who has the right to decide.
+
+\colorlet{entete}{neutre}

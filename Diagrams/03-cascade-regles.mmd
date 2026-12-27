@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    S([Prepared call]) --> L1
+    subgraph L1["Sound and tag consistency"]
+        direction LR
+        R1["1 · Rejected by the<br/>audio filter?<br/><b>yes</b>: no answer<br/>or hung up"] -->|no| R2["2 · Phone operator<br/>message?<br/><b>yes</b>: FAUX_NUMERO"] -->|no| R3["3 · Tag impossible<br/>for this call?<br/><b>yes</b>: clear mismatch"]
+    end
+    subgraph L2["Text of the conversation"]
+        direction LR
+        R4["4 and 5 · No words,<br/>or voicemail?<br/><b>yes</b>: no answer<br/>or REPONDEUR"] -->|no| R5["6 · Clear statement<br/>by the customer?<br/><b>yes</b>: tag confirmed"] -->|no| R6["Answer already<br/>in cache?<br/><b>yes</b>: reused"]
+    end
+    L1 -->|no| L2
+    L2 -->|no, quota available| M([Send to the model])
+    L2 -->|no, quota used up| P([Postponed, nothing lost])

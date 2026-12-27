@@ -1,7 +1,7 @@
 \ProvidesPackage{Configurations/00-Fonts}
 
 % PACKAGES FOR LANGUAGE AND FONT
-\RequirePackage[english,main=french]{babel} % Document en français, résumé anglais
+\ifdefined\EnglishDoc\RequirePackage[french,main=british]{babel}\else\RequirePackage[english,main=french]{babel}\fi % Document en français, résumé anglais
 \RequirePackage{iftex}
 \ifPDFTeX
     \RequirePackage[T1]{fontenc}
