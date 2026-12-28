@@ -24,7 +24,7 @@ Its services fall into three families, presented in Table~\ref{tab:services}.
 \head \textbf{Family} & \textbf{Services} & \textbf{What the client receives}\\\hline
 Finding customers & Telemarketing, lead generation and qualification, \textbf{appointment scheduling} & Prospects who are really interested\\\hline
 Keeping customers & Customer support, retention, debt collection & Customers who are answered and followed\\\hline
-Supporting the business & Data entry and processing, text recognition (OCR), consulting & Time to focus on the main activity\\\hline
+Supporting the business & Data entry and processing, consulting & Time to focus on the main activity\\\hline
 \end{tabularx}
 \end{table}
 
@@ -32,149 +32,171 @@ This report concerns the first family, and more precisely appointment scheduling
 
 \section{One small choice at the end of each call}
 \label{sec:tags}
-This information is created in one second. When the call ends, the agent chooses one tag from a closed list of~28. Table~\ref{tab:tags} groups them by commercial value and shows how often agents used them in the 608~real calls of the prototype.
+This information is created in one second. When a conversation ends, the agent chooses one tag from a closed list of~28. Table~\ref{tab:tags} shows six of them. The full list, with the exact names used by the agents, is in Appendix~\ref{app:tags}.
 
 \begin{table}[htb]\small
-\caption{The 28 tags by commercial value (3 is the highest), and their use in 608 calls [M]}\label{tab:tags}
-\begin{tabularx}{\textwidth}{|c|L|r|}
+\caption{Six of the 28 tags (full list in Appendix~\ref{app:tags})}\label{tab:tags}
+\begin{tabularx}{\textwidth}{|P{4.2cm}|L|}
 \hline
-\head \textbf{Value} & \textbf{Tags} & \textbf{Calls}\\\hline
-3 & Appointment made & 1\\\hline
-2 & Appointment at a later date, personal call-back, follow-up & 110\\\hline
-1 & Reasoned refusal, not interested, no budget, firm refusal, blocked by reception, already equipped, already a customer, \textbf{do not call again}, not available, wrong number & 379\\\hline
-1 & Not a target, with its reasons: group, legal form, activity, business closed, budget, already renewed, age (one to five months) & 19\\\hline
-0 & Hung up, voicemail & 87\\\hline
--- & No recognised tag & 12\\\hline
+\head \textbf{Tag} & \textbf{When the agent should use it}\\\hline
+Appointment made & The person accepts a meeting at a precise time\\\hline
+Personal call-back & The person asks to be called again later, and agrees to it\\\hline
+Reasoned refusal & The person refuses and gives a reason\\\hline
+Firm refusal & The person refuses at once, without listening\\\hline
+Do not call again & The person asks to be removed from the list\\\hline
+Hung up & The person answers, then ends the call almost at once\\\hline
 \end{tabularx}
 \end{table}
 
-Three tags alone, reasoned refusal, firm refusal and personal call-back, cover 402~calls, or two out of three\M. When a few tags are used for almost everything, only listening can tell whether they are right. Many people depend on the answer, as Table~\ref{tab:people} shows.
+Some of these tags are close to each other. A person who says \enquote{not now} may be tagged as a call-back, a reasoned refusal or a firm refusal, and only listening can tell which one is right. Table~\ref{tab:people} shows who takes part in this choice: the agent tags the call, the manager acts as the auditor who verifies the tag, and the data protection lead makes sure that this control stays lawful.
 
 \begin{table}[htb]\small
 \caption{Who depends on the tags}\label{tab:people}
-\begin{tabularx}{\textwidth}{|P{3.4cm}|L|L|}
+\begin{tabularx}{\textwidth}{|P{2.9cm}|P{3.4cm}|L|L|}
 \hline
-\head \textbf{Person} & \textbf{What they need} & \textbf{What they may fear}\\\hline
-Agent & A fair evaluation, based on facts & Being punished by a machine\\\hline
-Manager & To know which calls deserve attention & Losing control, or being watched\\\hline
-Sales management & Reliable figures and fewer lost prospects & Paying for a tool with no visible effect\\\hline
-Person called & A refusal that is respected & Their voice being used without their knowledge\\\hline
-Data protection lead & Processing that is justified and documented & A surveillance tool that grows over time\\\hline
+\head \textbf{Person} & \textbf{Role} & \textbf{What they need} & \textbf{What they may fear}\\\hline
+Agent & Tags the call & A fair evaluation, based on facts & Being punished by a machine\\\hline
+Manager & Audits the tag & To know which calls deserve attention & Losing control, or being watched\\\hline
+Data protection lead & Watches over the data & Processing that is justified and documented & A surveillance tool that grows over time\\\hline
 \end{tabularx}
 \end{table}
 
-The right-hand column matters as much as the middle one. The needs lead to the impact studied in Chapter~\ref{ch:impact}, and the fears lead to the risks studied in Chapter~\ref{ch:risks}.
+The needs lead to the impact studied in Chapter~\ref{ch:impact}, and the fears lead to the risks studied in Chapter~\ref{ch:risks}.
 
 \section{One day in numbers}
 \label{sec:day}
-Table~\ref{tab:day} describes one working day. Only the first line comes from the company. The others are assumptions, or results calculated from them, and the last column says how each assumption can be confirmed.
+To measure the problem, we follow one real working day: 16~December~2026. Table~\ref{tab:day} gives its main figures, all supplied by Tricom or calculated from its data.
 
-\begin{table}[htb]\small
-\caption{One working day at the centre}\label{tab:day}
-\begin{tabularx}{\textwidth}{|L|r|P{5.6cm}|}
+\begin{table}[H]\small
+\caption{One working day at Tricom, 16 December 2026 [C]}\label{tab:day}
+\begin{tabularx}{\textwidth}{|L|r|}
 \hline
-\head \textbf{Item} & \textbf{Value} & \textbf{Source, or how to confirm it}\\\hline
-\textbf{Calls made} & \textbf{\num{170000}} & [C]\\\hline
-Agents & 850 & [A] Human resources\\\hline
-Calls per agent & 200 & Calculated\\\hline
-Calls that become a real conversation & \num{42500} (25\%) & [A] Phone system\\\hline
-Calls with no answer, a voicemail or a quick hang-up & \num{127500} (75\%) & Calculated\\\hline
-Managers & 50, for 17~agents each & [A] Human resources\\\hline
-Time spent on picking, per manager & 1~h~30 & [A] Follow 10~managers for a week\\\hline
-Time to find, hear and note one call & 5~minutes & [A] Time 50~checks\\\hline
-\textbf{Calls checked} & \textbf{\VEcoutesJour} & Calculated\\\hline
+\head \textbf{Item} & \textbf{Value}\\\hline
+\textbf{Calls made} & \textbf{\VAppelsJour}\\\hline
+Agents & 108\\\hline
+Calls that received a tag from an agent & \VEtiquetes{} (\VPartEtiquetes\%)\\\hline
+Tagged calls per agent & \VEtiquetesAgent\\\hline
+Managers & 10, or one for about 11~agents\\\hline
+Time spent on picking, per manager & 30~minutes\\\hline
+\textbf{Calls checked by the managers} & \textbf{19}\\\hline
 \end{tabularx}
 \end{table}
 
-The calls are also very different from each other. In the prototype they last 133~seconds on average, but Table~\ref{tab:length} shows how uneven they are: the longest calls are only 9\% of the total, and they take almost a third of the listening time.
+Most calls never become a conversation. Table~\ref{tab:dist} shows how the day was distributed. The phone system closes nine calls out of ten by itself, mainly because it reaches a voicemail. These calls carry no judgement from an agent. The work of the agents, and therefore the risk of a wrong tag, is in the \VEtiquetes~calls of the lower part.
 
-\begin{table}[htb]\small
-\caption{Length of the 608 calls [M]}\label{tab:length}
-\begin{tabularx}{\textwidth}{|L|r|r|r|}
+\begin{table}[H]\small
+\caption{How the calls of 16 December 2026 ended [C]}\label{tab:dist}
+\begin{tabularx}{\textwidth}{|L|r|L|r|}
 \hline
-\head \textbf{Length} & \textbf{Calls} & \textbf{Share of calls} & \textbf{Share of listening time}\\\hline
-Less than 30 seconds & 97 & 16\% & 2\%\\\hline
-30 seconds to 1 minute & 84 & 14\% & 5\%\\\hline
-1 to 2 minutes & 187 & 31\% & 21\%\\\hline
-2 to 5 minutes & 187 & 31\% & 41\%\\\hline
-More than 5 minutes & 53 & 9\% & 32\%\\\hline
+\head \multicolumn{4}{|l|}{\textbf{Closed without an agent's tag: \VSysteme~calls}}\\\hline
+Voicemail found by the system & \num{113549} & Number that cannot be reached & \num{4865}\\\hline
+Nobody answered (\emph{Absent}) & \num{13607} & Not qualified & 115\\\hline
+\head \multicolumn{4}{|l|}{\textbf{Tagged by an agent: \VEtiquetes~calls}}\\\hline
+Personal call-back & \num{6410} & Appointment made & 122\\\hline
+Firm refusal & \num{1589} & Not available & 102\\\hline
+Hung up & 872 & Already equipped & 93\\\hline
+Follow-up & 685 & Do not call again & 92\\\hline
+Reasoned refusal & 360 & Appointment at a later date & 39\\\hline
+Not a target & 248 & Blocked by reception & 35\\\hline
+Wrong number & 185 & Already a customer & 14\\\hline
 \end{tabularx}
 \end{table}
 
-This sample cannot be stretched to the whole centre. It contains few voicemails and hang-ups (14\% of the tags), while they are probably the majority of a real day. If all \num{170000}~calls lasted 133~seconds, each agent would speak for 7.4~hours a day, which is not realistic. The average is used here only for calls that contain a conversation. The real distribution, available in the phone system, is one of the first figures to ask for.
+The list received covers \num{142982}~calls. The other \VSansStatut{} (3.6\%) have no status in it. Two lessons come from the lower part:
+\begin{itemize}
+  \item \textbf{One tag dominates.} Personal call-back covers \VPartRappel\% of the tagged calls, and the first three tags cover \VPartTrois\%. A tag used this often deserves to be checked.
+  \item \textbf{The most valuable tags are rare.} Appointments and requests not to be called again are 214~calls out of \VEtiquetes. An error on one of them is serious, and almost impossible to find by chance.
+\end{itemize}
 
-Whatever their length, almost all these calls have one thing in common: nobody listens to them again. If the calls of one day were the 200~dots of Figure~\ref{fig:dots}, all the managers together would hear only the coloured one.
+\section{A year of calls, a handful of checks}
+\label{sec:year}
+This day was busier than the average, so the whole year must be considered as well. In 2026, Tricom made \VAppelsAnM~million calls over the \VJoursAn~days recorded between February and December, or about \VMoyenneJour~a day. In the twelve months of the year, managers checked \VEcoutesAn~calls. Figure~\ref{fig:year} compares the two month by month.
 
-\begin{figure}[H]\centering
-\begin{tikzpicture}[x=0.36cm,y=0.36cm]
-\foreach \i in {0,...,39}{\foreach \j in {0,...,4}{\fill[gray!38] (\i,\j) circle[radius=0.12cm];}}
-\fill[white] (26,2) circle[radius=0.13cm];\fill[serieB] (26,2) circle[radius=0.15cm];
+\begin{figure}[htb]\centering
+\pgfplotsset{mois/.style={ybar,width=0.96\textwidth,height=4.1cm,bar width=15pt,xmin=0.4,xmax=12.6,ymin=0,
+  xtick={1,...,12},xticklabels={Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec},ytick=\empty,axis lines=left,y axis line style={draw=none},
+  axis line style={gray!60,-},tick style={draw=none},tick label style={font=\footnotesize},clip=false,
+  nodes near coords,every node near coord/.append style={font=\footnotesize,black},title style={font=\small\bfseries,at={(0,1)},anchor=south west,yshift=2pt}}}
+\begin{tikzpicture}
+\begin{axis}[mois,ymax=4.4,title={Calls made (millions)},nodes near coords={\pgfmathprintnumberto[fixed,fixed zerofill,precision=1,assume math mode=true]{\pgfplotspointmeta}{\lab}\lab}]
+\addplot[fill=serieA!75,draw=none] coordinates {\SerieAppels};
+\node[font=\footnotesize,text=black!60,align=center] at (axis cs:1,0.55) {no data};
+\end{axis}
+\begin{axis}[mois,yshift=-4.1cm,ymax=275,title={Calls checked by the managers},nodes near coords={\pgfmathprintnumberto[assume math mode=true]{\pgfplotspointmeta}{\lab}\lab}]
+\addplot[fill=serieB!85,draw=none] coordinates {\SerieEcoutes};
+\end{axis}
 \end{tikzpicture}
-\caption{About one call in 200 is checked today}\label{fig:dots}
+\caption{Calls and checks in 2026, month by month [C] (February: 7 days of calls)}\label{fig:year}
 \end{figure}
 
-\section{How calls are checked today}
-Figure~\ref{fig:today} explains why, by following the calls after the agent has chosen a tag. Everything depends on the manager's initiative. Nobody knows why a call was chosen, and a check that finds no error usually leaves no trace.
+The two charts do not move together. In June, activity reached 3.4~million calls and managers checked 88 of them. In May, with fewer calls, they checked 154. The control depends on the time that managers can find, not on the number of calls to control. From February to December, about one call in \VUnSurAn{} was checked.
 
-\fig[0.78\textwidth]{diagrams/01-processus-actuel}{What happens to \num{170000} calls in one day}{fig:today}
+\section{How calls are checked today}
+Figure~\ref{fig:today} explains why, by following the calls of the same day. Everything depends on the manager's initiative. Nobody knows why a call was chosen, and a check that finds no error usually leaves no trace.
+
+\fig[0.8\textwidth]{diagrams/01-processus-actuel}{What happened to the calls of 16 December 2026}{fig:today}
 
 \section{The size of the gap}
 \label{sec:gap}
-The two ends of this process do not have the same size. Table~\ref{tab:gap} gives the exact values and what they cost.
+To be fair to picking, the checks must be compared with the calls that carry a tag, not with the voicemails. Table~\ref{tab:gap} makes this comparison, and the gap remains very large.
 
-\begin{table}[H]\small
+\begin{table}[htb]\small
 \caption{What manual picking can cover}\label{tab:gap}
 \begin{tabularx}{\textwidth}{|L|r|}
 \hline
 \head \textbf{Measure} & \textbf{Value}\\\hline
-\textbf{Share of calls checked} & \textbf{\VCouvManuelle\%}\\\hline
-Calls never checked & \num{169100} a day\\\hline
-Checks per agent & \VEcoutesAgentMois{} a month\\\hline
-Manager time spent on picking & \VHeuresPickingJour~hours a day\\\hline
-Cost of this time, at 18~TND an hour\Hy{} and 250~days a year\Hy & \VCoutPickingAn~TND a year\\\hline
-Staff needed to check every call by hand & \VEtpExhaustif{} full-time people\\\hline
+\textbf{Share of tagged calls checked, 16 December} & \textbf{\VCouvManuelle\%, or 1 in \VUnSur}\\\hline
+Tagged calls never checked, 16 December & \VJamaisJour\\\hline
+Manager time spent that day & \VHeuresPickingJour~hours\\\hline
+Time for one check, search and notes included & \VMinEcoute~minutes\\\hline
+Checks per agent, average of 2026 & \VEcoutesAgentMois{} a month\\\hline
+Staff needed to check every tagged call of that day by hand & \VEtpExhaustif{} full-time people\\\hline
 \end{tabularx}
 \end{table}
 
-The hourly cost is in line with published salaries \cite{salaires}. Hiring cannot close this gap: checking everything at 5~minutes per call would take more than twice as many people as the agents who make the calls. As a comparison, McKinsey reports that manual quality control usually covers less than 5\% of conversations \cite{mckinseyqa}. Tricom is far below that level.
+The answered calls of 2026 last only 39~seconds on average, of which 22 are real conversation\D. A check takes \VMinEcoute~minutes. Most of the manager's time therefore goes into finding the call, playing it and writing the result, not into judging it.
+
+Hiring cannot close this gap: checking every tagged call by hand would take almost four times as many people as the agents who make the calls. As a comparison, McKinsey reports that manual quality control usually covers less than 5\% of conversations \cite{mckinseyqa}. Tricom is far below that level.
+
+The year also reveals a missing trace. With \VEcoutesAn~checks in 2026, the average is \VEcoutesJourOuvre{} per working day, against 19 on 16~December. Either managers often have less than 30~minutes for picking, or some checks are never recorded. Today, nobody can say which.
 
 \section{A small sample is not the worst problem}
 \label{sec:sample}
-A survey can be reliable with few answers, as long as they are picked at random \cite{cochran1977sampling}. With \VEcoutesJour~random checks a day, the error rate of the whole centre would be known to within $\pm$\VMargeGlobale~points, which is quite good. The real weaknesses are elsewhere:
+A survey can be reliable with few answers, as long as they are picked at random \cite{cochran1977sampling}. If the \VEcoutesAn~checks of the year had been random, the error rate of the whole centre would be known to within about $\pm$\VMargeGlobale~points, which is quite good. The real weaknesses are elsewhere:
 \begin{itemize}
   \item \textbf{Judgement varies.} Two managers may tag the same call differently, and nobody measures it.
   \item \textbf{The choice is not random.} Managers pick calls or agents that already caught their attention, so the results cannot be generalised.
   \item \textbf{Rare errors stay hidden.} A wrong tag has \VCouvManuelle\% chance of being heard. Even three serious errors on the same day have only \VProbaTroisErreurs\% chance of one being found.
-  \item \textbf{Agents are judged on too little.} With \VEcoutesAgentMois~checks a month, the margin of error for one agent is $\pm$\VMargeAgent~points. An agent with 20\% of errors looks the same as an agent with 10\%.
+  \item \textbf{Agents are judged on too little.} Each agent is checked about \VEcoutesAgentAn~times a year, so the margin of error is close to $\pm$\VMargeAgent~points. An agent with 10\% of errors looks the same as an agent with 30\%.
 \end{itemize}
 
 The last point is a fairness problem before it is a performance problem. Decisions about people are made with evidence that cannot support them.
 
 \section{What a wrong tag costs}
 \label{sec:cost}
-Not all errors cost the same. A call-back that was never promised wastes a few minutes. A real prospect tagged as \enquote{not interested} is lost. Table~\ref{tab:cost} gives the average.
+Not all errors cost the same. A call-back that was never promised wastes a few minutes. A real prospect tagged as \enquote{not interested} is lost. Table~\ref{tab:cost} compares these errors, taking a useless call-back as~1.
 
 \begin{table}[htb]\small
-\caption{Average cost of a costly error [A]}\label{tab:cost}
+\caption{Relative cost of a costly error [A]}\label{tab:cost}
 \begin{tabularx}{\textwidth}{|L|r|r|L|}
 \hline
-\head \textbf{Consequence} & \textbf{Share} & \textbf{Cost (TND)} & \textbf{Reason}\\\hline
-Useless call-back & 70\% & 0.67 & 4~minutes of agent time\\\hline
-Prospect lost or gone cold & 25\% & 4.00 & Part of the expected margin\\\hline
-False appointment & 5\% & 10.00 & Preparation and travel\\\hline
-\textbf{Weighted average} & & \textbf{\VCoutUnitaireErreur} & \\\hline
+\head \textbf{Consequence} & \textbf{Share} & \textbf{Relative cost} & \textbf{Reason}\\\hline
+Useless call-back & 70\% & 1 & 4~minutes of agent time\\\hline
+Prospect lost or gone cold & 25\% & 6 & Part of the expected margin\\\hline
+False appointment & 5\% & 15 & Preparation and travel\\\hline
+\textbf{Weighted average} & & \textbf{3} & \\\hline
 \end{tabularx}
 \end{table}
 
-If 2\% of the \num{42500}~real conversations carry a costly error\Hy, the centre makes about \VErreursJour~costly errors a day. This represents \textbf{\VExpositionAn~TND a year}, more than the company spends on picking. A forgotten \enquote{do not call again} adds a legal risk that this figure does not include.
+If 2\% of the tagged calls carry a costly error\Hy, 16~December produced about \VErreursJour~of them. Applied to the volume of 2026, or about \VEtiquetesAnM~million tagged calls if every day resembled this one, the yearly loss is \textbf{about three times the cost of picking itself}. The estimate is sensitive: Tricom also counts \num{335237}~answered calls for 2026\D, and with this narrower count the loss falls below the cost of picking. Neither estimate includes the legal risk of a forgotten \enquote{do not call again}.
 
 \section{What the company needs}
 Picking has a governance gap as well as a capacity gap: the choice of calls, the criteria and the results are not recorded, so nobody can answer for them. The need has four parts:
 \begin{itemize}
   \item a trace of every decision;
   \item a clear and partly random choice of calls;
-  \item a first check on every call, without human effort;
-  \item direct access to the passage that proves the error.
+  \item direct access to the passage that proves the error;
+  \item a first check on every tagged call, without human effort.
 \end{itemize}
 
-Tricom now has a clear problem: a control that sees one call in two hundred, cannot treat agents fairly and leaves little trace. Others have met this problem before. The next chapter looks at what research and the market already offer.
+Tricom now has a clear problem: a control that sees one tagged call in \VUnSur, cannot treat agents fairly and leaves little trace. Others have met this problem before. The next chapter looks at what research and the market already offer.

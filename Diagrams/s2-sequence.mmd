@@ -13,7 +13,7 @@ sequenceDiagram
     O->>R: transcript + agent tag
     alt a rule decides
         R->>B: audit by rule, no quota used
-    else undecided and picked by the sample
+    else undecided by the rules
         O->>Q: reserve tokens and request
         alt quota available
             Q-->>O: slot granted

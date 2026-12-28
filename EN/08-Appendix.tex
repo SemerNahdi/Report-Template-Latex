@@ -1,0 +1,40 @@
+\appendix
+\chapter{The 28 Tags}
+\label{app:tags}
+\colorlet{entete}{neutre}
+Table~\ref{tab:alltags} gives the closed list used by the agents. The French name is the one shown on their screen. The definitions summarise those of the file \texttt{taxonomy.yaml}, which the prototype uses to check the calls.
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{xltabular}{\textwidth}{|P{4.1cm}|P{4.1cm}|L|}
+\caption{The full list of tags}\label{tab:alltags}\\
+\hline\head \textbf{On the agent's screen} & \textbf{In English} & \textbf{When to use it}\\\hline\endfirsthead
+\hline\head \textbf{On the agent's screen} & \textbf{In English} & \textbf{When to use it}\\\hline\endhead
+\rowcolor{gray!8}\multicolumn{3}{|l|}{\textbf{The person is open to going further}}\\\hline
+OK RDV & Appointment made & A meeting is accepted at a precise time\\\hline
+RELANCE & Follow-up & Already contacted, the decision is still pending\\\hline
+RAPPEL PERSONNEL & Personal call-back & A later call is agreed with the decision maker\\\hline
+RDV DATE LOINTAINE & Appointment at a later date & Open to a meeting, but no close date is fixed\\\hline
+\rowcolor{gray!8}\multicolumn{3}{|l|}{\textbf{The person refuses}}\\\hline
+DEJA CLIENT & Already a customer & Already works with the client\\\hline
+DEJA EQUIPE & Already equipped & Has a similar solution elsewhere\\\hline
+PAS DE BUDGET & No budget & Finds the offer too expensive\\\hline
+PAS INTERESSE & Not interested & Listens, then says no without another reason\\\hline
+NE PLUS APPELER & Do not call again & Asks to be removed from the list\\\hline
+REFUS ARGUMENTE & Reasoned refusal & Gives a reason that no other tag describes\\\hline
+REFUS CATEGORIQUE & Firm refusal & Refuses at once, without listening\\\hline
+\rowcolor{gray!8}\multicolumn{3}{|l|}{\textbf{The company is not a target}}\\\hline
+GROUPE & Part of a group & The parent company decides\\\hline
+ACTIVITE & Activity & The activity is not covered by the offer\\\hline
+BUDGET & Size or budget & Outside the limits of the offer\\\hline
+HORS CIBLE & Not a target & Not a target, no precise reason\\\hline
+DEJA RENOUVELE & Already renewed & Has just renewed a contract\\\hline
+ARRET DEFINITIF & Business closed & Has stopped, or will stop, its activity\\\hline
+STATUT JURIDIQUE & Legal form & The legal form is not eligible\\\hline
+AGE \dots{} MOIS & Age & Age criterion: five tags, from one to five months\\\hline
+\rowcolor{gray!8}\multicolumn{3}{|l|}{\textbf{The decision maker was not reached}}\\\hline
+REPONDEUR & Voicemail & A machine answers, and nobody picks up after it\\\hline
+FAUX NUMERO & Wrong number & The number belongs to someone else\\\hline
+INDISPONIBLE & Not available & The decision maker is absent or busy\\\hline
+APPEL RACCROCHE & Hung up & The call ends almost at once\\\hline
+BARRAGE SECRETAIRE & Blocked by reception & Someone filters the call\\\hline
+\end{xltabular}}

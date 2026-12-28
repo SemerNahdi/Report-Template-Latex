@@ -32,7 +32,7 @@
 \let\addtoc\addcontentsline
 \renewcommand{\addcontentsline}[3]{} % front matter stays out of the contents
 \input{EN/Abstract}
-\input{EN/Acknowledgements}
+%\input{EN/Acknowledgements} % commented out on request: remove the first % to bring the page back
 \tableofcontents
 {\small\setstretch{1.05}\listoffigures
 \let\clearpage\relax\let\cleardoublepage\relax\vspace{6mm}\listoftables}
@@ -50,6 +50,8 @@
 \input{EN/05-Sprint2}
 \input{EN/06-Sprint3}
 \input{EN/07-Conclusion}
+\input{EN/AI-Statement}
 \chapter*{References}
 {\renewcommand*{\bibfont}{\footnotesize}\setlength{\bibitemsep}{2pt}\emergencystretch=3em\printbibliography[heading=none]\clearpage}
+\input{EN/08-Appendix}
 \end{document}

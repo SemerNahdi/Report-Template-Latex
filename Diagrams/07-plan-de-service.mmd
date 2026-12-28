@@ -10,7 +10,7 @@ flowchart TB
     end
     subgraph L3["Hidden part of the service"]
         direction LR
-        G[Check of every call] --> H[Content audit of the sample] --> I[Sorting by severity]
+        G[Check of every call] --> H[Content audit of every tagged call] --> I[Sorting by severity]
     end
     subgraph L4["Support processes"]
         direction LR

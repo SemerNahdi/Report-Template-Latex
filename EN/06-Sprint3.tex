@@ -110,7 +110,7 @@ R1 Unfair accusation & \me{6} $\to$ \me{4} & An agent cannot answer, and is judg
 R4 Data kept too long & \hi{9} $\to$ \lo{3} & Deleting a call hides it but keeps the files & Real purge of audio, text and copies & A purged call cannot be found, even in a restored backup\\\hline
 R8 Blind approval & \me{6} $\to$ \me{4} & The AI's answer is shown before the decision & 10\% of reviews without the AI's answer & Agreement rates compared\\\hline
 R9 Lost record & \me{6} $\to$ \lo{3} & Deleting a call also deletes its history & Linked records (hash chain), separate record of deletions & A test change is detected\\\hline
-R10 No return & \me{6} $\to$ \me{4} & The gains are estimates & Pilot with a control group and a stop threshold & Costly errors down by \VSeuilVan\%\\\hline
+R10 No return & \me{6} $\to$ \me{4} & The gains are estimates & Pilot with a control group and a stop threshold & Recovered appointments cover the yearly cost\\\hline
 R11 Too many alerts & \me{6} $\to$ \lo{2} & 59\% of the audited calls are flagged & List sorted by severity and limited to capacity & List finished on 9~days out of~10\\\hline
 R13 Managers watched & \me{4} $\to$ \lo{2} & Every click is recorded & Fewer traces, visible notice & Charter signed\\\hline
 \end{xltabular}}
@@ -119,7 +119,13 @@ R13 Managers watched & \me{4} $\to$ \lo{2} & Every click is recorded & Fewer tra
 \label{sec:awake}
 A human in the loop is a real safeguard only if that person thinks. Section~\ref{sec:people} explained why trust and time pressure lower attention. One call in ten will therefore hide the AI's answer until the manager has chosen. If managers agree with the AI much more often when they can see its answer, the approval is becoming automatic.
 
-The number of alerts matters just as much. In the prototype, 59\% of calls are flagged\M. At this rate, \num{5000}~audits would create close to \num{2950}~cases a day, for a capacity of~\VRevuesJour. The list is therefore sorted by severity, limited to what the team can handle, and what is left out is counted and reported to management.
+The number of alerts matters just as much. In the prototype, 59\% of calls are flagged\M. At this rate, a day like 16~December would create about \VCasSignales~cases, for a capacity of~\VRevuesJour. Three answers are planned:
+\begin{itemize}
+  \item what is left out is counted and reported to management;
+  \item the list is limited to what the team can handle in its 30~minutes;
+  \item the list is sorted by severity: requests not to be called again first, then hidden appointments, then the rest.
+\end{itemize}
+The real rate of alerts on ordinary calls is not known yet. If it stays this high, most cases will never be seen by a human, and they must not be used against an agent.
 
 \subsection{Fair to agents, fair to managers (R1 and R13)}
 \label{sec:fair}
@@ -168,10 +174,10 @@ The prototype proves that the service can work from end to end. It does not prov
 \hline
 \head \textbf{Question} & \textbf{Weakness today} & \textbf{Answer}\\\hline
 Is the tool right? & Only 11~human review actions, all from one administrator account; no manager has used it & Reference set, then real reviews by managers\\\hline
-Is the sample fair? & 608~calls from one type of campaign, not chosen at random; instructions changed during the tests & Random draw from the real flow, separate calls for tuning and for testing\\\hline
+Is the sample fair? & 608~calls from one type of campaign, not chosen at random and much longer than ordinary calls; instructions changed during the tests & Random draw from the real flow, separate calls for tuning and for testing\\\hline
 Is the effect real? & People work differently when they know that they are observed & Control group, pilot of 8~weeks\\\hline
 Are the margins honest? & Calls of the same agent look alike, so the true margin is wider & Calculation by agent, random share always kept\\\hline
-Does it pay? & The gains rest on the figures marked~[A], mainly in Sections~\ref{sec:day} and~\ref{sec:roi} & Real figures from the company, threshold of \VSeuilVan\%\\\hline
+Does it pay? & Not through avoided errors alone; the value of an appointment is not known (Section~\ref{sec:roi}) & Value supplied by Tricom, recovered appointments counted in the pilot\\\hline
 \end{tabularx}
 \end{table}
 
@@ -190,14 +196,16 @@ Mismatches that are correct & $\geq$ 85\% & $<$ 75\%\\\hline
 Costly errors that are found & $\geq$ 70\% & $<$ 50\%\\\hline
 Agreement between the two human taggers (kappa) & $\geq$ 0.70 & $<$ 0.60\\\hline
 Quality gap between teams & $\leq$ 5~points & $>$ 10~points\\\hline
-Calls audited in a day & \num{5000} & $<$ \num{3000}\\\hline
+Tagged calls audited in a day & \num{11000} & $<$ \num{6000}\\\hline
 Legal opinion and proven purge & Favourable & Not favourable\\\hline
 \end{tabularx}
 \end{table}
 
 Between the two columns, the pilot is postponed and a correction plan is written. The legal criterion cannot be balanced by good results elsewhere.
 
-If the answer is yes, a pilot of eight weeks starts with five managers and about 85~agents, next to a similar group that keeps the old method. Comparing the two groups shows the real effect. The service then grows to 20~managers for three months, and to the whole company only if costly errors have dropped by at least \VSeuilVan\%, the threshold set in Section~\ref{sec:roi}.
+The two volumes come from the data of 2026: \num{11000}~tagged calls are a busy day like 16~December, and \num{6000} an average one.
+
+If the answer is yes, a pilot of eight weeks starts with three managers and about 32~agents, next to a similar group that keeps the old method. Comparing the two groups shows the real effect. The service then covers the whole centre, 10~managers and 108~agents, only if the appointments recovered during the pilot, extended to one year, cover the yearly cost of the service, the threshold set in Section~\ref{sec:roi}.
 
 The project is therefore ready to be judged on facts. The conclusion comes back to the question asked at the start.
 

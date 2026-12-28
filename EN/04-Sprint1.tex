@@ -77,7 +77,7 @@ Business rules & \texttt{taxonomy.yaml} & Readable without programming & Thresho
 \end{tabularx}
 \end{table}
 
-In WAL mode, managers can read while new calls are being written \cite{sqlitewal}. The write log must be merged regularly into the database, so a merge is planned every night and an alert is raised if the log exceeds 64~MB. If only the audited calls keep a transcript, the database grows by about \VBaseAnGo~GB a year. The company would move to PostgreSQL beyond 100~GB, or if a write waits more than half a second.
+In WAL mode, managers can read while new calls are being written \cite{sqlitewal}. The write log must be merged regularly into the database, so a merge is planned every night and an alert is raised if the log exceeds 64~MB. If only the audited calls keep a transcript, the database grows by about \VBaseAnGo~GB a year at the volume of 2026. The company would move to PostgreSQL beyond 100~GB, or if a write waits more than half a second.
 
 \section{Design}
 Figure~\ref{fig:s1uc} shows who uses this first version. People are drawn as figures and other systems as boxes, a convention kept in the next sprints. All the checks are \emph{included} in the intake of a call, so none can be forgotten. Figure~\ref{fig:s1cl} shows the main classes behind it. \texttt{Decision} keeps the rule and its reason together, so that no call can be judged without an explanation.
@@ -123,7 +123,7 @@ Table~\ref{tab:s1e} separates what the prototype has shown from what this sprint
 \hline
 \head \textbf{Subject} & \textbf{Measured on the prototype [M]} & \textbf{Still to prove}\\\hline
 Rules & 84~calls out of 608 settled, or \VPartRegles\%, in 0.02~seconds each & Each rule is right in at least 95\% of cases, or it is removed\\\hline
-Sound check & 1.2~seconds per call (median) & \num{170000}~calls in one day: about \VHeuresPrep~hours of work, shared by \VCouloirsPrep~parallel tasks\\\hline
+Sound check & 1.2~seconds per call (median) & \VAppelsJour~calls in one day, as on 16~December: about \VHeuresPrep~hours of work, shared by \VCouloirsPrep~parallel tasks\\\hline
 Intake & No active duplicate in 608~calls & No loss on \num{10000}~files\\\hline
 \end{tabularx}
 \end{table}
